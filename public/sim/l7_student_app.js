@@ -1216,7 +1216,23 @@
   }
 
   function save() {
-    F.put(F.KEY.DRAFT, collectForm());
+    /* ⭐ 1.18.21：collectForm() 只有当前回合 —— 直接覆盖会抹掉上一回合草稿
+       (在 S2 改一个字，切回 S1 表单空白)。合并：保留其它回合的
+       items / gates_passed / npc_answers(npcs 的 q 带回合前缀，天然不撞)。 */
+    var cur = collectForm();
+    var old = F.get(F.KEY.DRAFT, null);
+    if (old) {
+      var pref = (roundKey() || 'R1') + '-';
+      var keepItems = (old.items || []).filter(function (it) { return String(it.item_id || '').indexOf(pref) !== 0; });
+      var keepGates = (old.gates_passed || []).filter(function (g) { return String(g).indexOf(pref) !== 0; });
+      cur.items = keepItems.concat(cur.items || []);
+      cur.gates_passed = keepGates.concat(cur.gates_passed || []);
+      var curQ = {};
+      (cur.npc_answers || []).forEach(function (a) { if (a && a.q) { curQ[a.q] = 1; } });
+      var keepNpc = (old.npc_answers || []).filter(function (a) { return a && a.q && !curQ[a.q]; });
+      cur.npc_answers = keepNpc.concat(cur.npc_answers || []);
+    }
+    F.put(F.KEY.DRAFT, cur);
     if (window.__fdeRefresh) window.__fdeRefresh();
     renderProgress();   /* B12:清单的 7 个勾与标题计数必须跟着草稿走(stat 由 refresh() 管) */
   }
@@ -1324,11 +1340,21 @@
   function buildResult() {
     var res = F.get(F.KEY.RESULT, null);
     if (!res) return;
+    /* ⭐ 1.18.21 跨回合守卫：res.round ≠ 当前回合时这是上一回合的旧成绩，
+       不能再挂「本回合成绩」的标题(2026-12-16 走查 S2 撞出)。 */
+    var curR = submitState().round || '';
+    var stale = !!(res.round && curR && String(res.round) !== String(curR));
     var host = document.querySelector('.page') || document.body;
 
     var box = card('');
     box.style.cssText += 'margin:20px 0;border:2px solid #111827;';
-    box.appendChild(h3('🏁 本回合成绩（讲师回传）'));
+    box.appendChild(h3(stale
+      ? ('🏁 上一回合（' + res.round + '）成绩（讲师回传）')
+      : '🏁 本回合成绩（讲师回传）'));
+    if (stale) {
+      box.appendChild(el('div', 'font-size:12.5px;color:#6b7280;margin:0 0 10px;',
+        '当前回合 ' + curR + ' 尚未判分 —— 以下是 ' + res.round + ' 的结果，讲师发布新成绩后本卡片更新。'));
+    }
 
     var mine = (res.teams || []).filter(function (t) {
       return t.team_id === (localStorage.getItem('fde.myTeam') || '');
@@ -1380,7 +1406,7 @@
     // 排行榜(学员也能看 = 「跨组可见」)
     if (res.teams && res.teams.length > 1) {
       var lb = el('div', 'margin-top:16px;');
-      lb.appendChild(h3('排行榜'));
+      lb.appendChild(h3(stale ? ('上一回合（' + res.round + '）排行榜') : '排行榜'));
       var t2 = el('table', 'width:100%;border-collapse:collapse;font-size:12.5px;');
       t2.innerHTML = '<thead><tr style="text-align:left;color:#6b7280">' +
         '<th style="padding:6px 0">名次</th><th>组</th><th style="text-align:right">总分</th></tr></thead>';
@@ -1453,8 +1479,12 @@
     var d = F.get(F.KEY.DRAFT, null);
     var byId = {};
     var n = 0;
+    var pref = (roundKey() || 'R1') + '-';
     if (d && d.items) {
       d.items.forEach(function (it) {
+        /* ⭐ 1.18.21：草稿跨回合共用 —— 只数当前回合的条目，
+           否则 S2 显示「10 项 · 已完成 7 项」(那是 S1 的 7 条)。 */
+        if (String(it.item_id || '').indexOf(pref) !== 0) { return; }
         var filled = it.value !== null && it.value !== undefined && String(it.value).trim().length > 0;
         byId[it.item_id] = filled;
         if (filled) { n++; }
