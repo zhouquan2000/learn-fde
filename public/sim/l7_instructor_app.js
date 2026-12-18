@@ -180,10 +180,22 @@
     };
     box.appendChild(cardBtn);
 
-    var clsBtn = btn('↺ 重置开班', false);
+    var clsBtn = btn('↺ 重置开班（清本机全部数据）', false);
     clsBtn.style.marginLeft = '10px';
     clsBtn.onclick = function () {
-      if (confirm('清空开班配置与提交开关？（已导入的提交包与评分也会清掉）')) {
+      if (confirm('清空本机全部 fde.* 数据（开班配置 / 回合 / 提交包 / 评分 / 归档 / 冻结 r / 学员草稿 / 申领记录 / 演练）？\n⚠️ 不可撤销；主题设置保留。')) {
+        /* ⭐ 1.18.26：原来只清 6 个 key —— 实测点完还残留 fde.locked（R3 冻结 r_prod）、
+           fde.draft（学员草稿）、fde.scores_arch_*（历次归档）、fde.scores_round、
+           fde.case05.claims、fde.npc 等；同浏览器开第二期班会串数据。
+           改为「删掉所有 fde.*（fde.theme 除外）」。 */
+        try {
+          var _del = [];
+          for (var _i = 0; _i < localStorage.length; _i++) {
+            var _k = localStorage.key(_i);
+            if (_k && _k.indexOf('fde.') === 0 && _k !== 'fde.theme') { _del.push(_k); }
+          }
+          _del.forEach(function (k) { localStorage.removeItem(k); });
+        } catch (e) {}
         [F.KEY.CLASS, F.KEY.ROUND, F.KEY.SUBS, F.KEY.SCORES, F.KEY.RESULT, DRY_KEY].forEach(F.del);
         location.reload();
       }
