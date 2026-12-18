@@ -170,6 +170,22 @@
   /* 草稿里的 EvalRun 产物 —— `r` 的唯一合法来源。读不到就 null(不编数)。 */
   function draftSub() { return F.get(F.KEY.DRAFT, null) || {}; }
 
+  /* ⭐ 1.18.23：一个条目算不算「有交付」——
+     文字框有字，或 数值项 must 字段齐（如 02 的 V/A/A′/c、07 的 k/M）。
+     此前只认文字框：填了数值仍显示 0/10、门槛 02 过不了。 */
+  function itemHasContent(i) {
+    if (i.value !== null && i.value !== undefined && String(i.value).trim().length > 0) { return true; }
+    if (i.nums && Object.keys(i.nums).length) {
+      var sp = (RD && RD.item) ? RD.item(roundKey() || 'R1', i.item_id) : null;
+      var must = (sp && sp.nums && sp.nums.must) || [];
+      if (!must.length) { return true; }
+      return must.every(function (k) {
+        return i.nums[k] !== undefined && i.nums[k] !== null && String(i.nums[k]).trim() !== '';
+      });
+    }
+    return false;
+  }
+
   function numsOf(fs) {
     var o = {};
     fs.querySelectorAll('.fde-numin').forEach(function (i) {
@@ -1038,6 +1054,13 @@
                    type: isGate ? 'gate' : 'continuous', parts: parts, why: (typeof why !== 'undefined' ? why : null) };
       var nv = numsOf(fs);
       if (Object.keys(nv).length) { item.nums = nv; }
+      /* ⭐ 1.18.23：数值项的「有交付」不能只认文字框 —— must 字段填齐也算
+         （此前填了 V/A/A′/c 仍显示 0/10；门槛 02 也过不了）。 */
+      var _spc = (RD && RD.item) ? RD.item(rkp, rkp + '-' + id) : null;
+      var _must = (_spc && _spc.nums && _spc.nums.must) || [];
+      var _mustOk = _must.length > 0 && _must.every(function (k) {
+        return nv[k] !== undefined && nv[k] !== null && String(nv[k]).trim() !== '';
+      });
       out.items.push(item);
       /* 门槛达成判定:自由文本要"说明够"(≥4 字),但下拉选择本身就是明确表态,
          不能因为标签短(如"降本"只有 2 字)就判未达成。
@@ -1045,7 +1068,7 @@
          旧的统一 >=4 判定导致"选了也不算达成"。 */
       var isSelect = (ctl.tagName === 'SELECT') && !rankCtls.length;
       var minLen = isSelect ? 1 : 4;
-      var gateOk = isGate && val && String(val).trim().length >= minLen;
+      var gateOk = isGate && ((val && String(val).trim().length >= minLen) || _mustOk);
       if (feasCtls.length) { gateOk = isGate && feasGateOk; }   /* 02:5 项全评 + ≤2 分项都有说明 */
       if (gateOk) { out.gates_passed.push(rkp + '-' + id); }
     });
@@ -1162,7 +1185,7 @@
     function refresh() {
       var d = collectForm();
       var gates = d.items.filter(function (i) { return i.type === 'gate'; });
-      var done = d.items.filter(function (i) { return i.value && String(i.value).trim(); }).length;
+      var done = d.items.filter(itemHasContent).length;
       var gdone = gates.filter(function (i) { return d.gates_passed.indexOf(i.item_id) >= 0; }).length;
       /* 统计:分子分母都要活算。
          ⚠️ 原实现用 `/\s*\/ 7/` 与 `/\/ 3/` 正则匹配**写死的 7 与 3**(记 B15),
@@ -1266,7 +1289,7 @@
     function doExport(dryRun) {
       var d = collectForm(dryRun);
       if (!d.team_id) { alert('还没有设置组号。请点顶部「设置组号」。'); return; }
-      if (!d.items.some(function (i) { return i.value && String(i.value).trim(); })) {
+      if (!d.items.some(itemHasContent)) {
         alert('表单还是空的 —— 先填至少一项。'); return;
       }
       if (!dryRun && !submitState().open) {
@@ -1485,7 +1508,7 @@
         /* ⭐ 1.18.21：草稿跨回合共用 —— 只数当前回合的条目，
            否则 S2 显示「10 项 · 已完成 7 项」(那是 S1 的 7 条)。 */
         if (String(it.item_id || '').indexOf(pref) !== 0) { return; }
-        var filled = it.value !== null && it.value !== undefined && String(it.value).trim().length > 0;
+        var filled = itemHasContent(it);
         byId[it.item_id] = filled;
         if (filled) { n++; }
       });

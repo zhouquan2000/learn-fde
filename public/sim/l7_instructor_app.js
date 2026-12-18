@@ -140,10 +140,14 @@
         claim_mode: claimSel.value,
         configured_at: F.stamp()
       });
+      /* ⭐ 1.18.22：换回合 —— 上一回合的人工分不适用于新回合（SCORES 按 team_id 存，会串到新回合）；
+         先归档再清空。SUBS 不动（subsCur() 按回合过滤视图）。 */
+      var _prevSt = curStation();
       F.put(F.KEY.ROUND, {
         round: rndSel.value, open: openCb.checked, published_at: F.stamp(),
         minutes: Number(minIn.value) > 0 ? Number(minIn.value) : 0
       });
+      if (rndSel.value !== _prevSt) { F.put('fde.scores_round', _prevSt || ''); syncScoresToRound(); }
       syncChrome();
       startClock();          /* 发布后立刻按新 published_at 重算时钟(C112) */
       buildP8();             /* P8 题库随回合换 —— 不重算就会留着上一站的题 */
@@ -358,6 +362,51 @@
   }
   function isR1() { return roundKey() === 'R1'; }
   var SCORES = {};
+  /* ⭐ 1.18.22：判分只认「本回合」的提交包（回合切换守卫）。
+     SUBS 里跨回合的旧包（S1 的包留在 S2 判分台上）会被按新回合的判据算 → 显示「缺价值分 / 总分算不出」。
+     存储里 SUBS 仍是全量（导出、回查不受影响）；判分/发布/CSV 走 subsCur() 过滤后的视图。 */
+  function curStation() { return (F.get(F.KEY.ROUND, {}) || {}).round || ''; }
+  function subsCur() {
+    var st = curStation();
+    if (!st) { return SUBS; }
+    return SUBS.filter(function (s) { return !s.round || s.round === st; });
+  }
+  /* ⭐ 1.18.22：人工分按回合隔离 —— 存储里记 tag(fde.scores_round)；
+     加载时若 tag ≠ 当前回合 → 归档旧分并清空（否则 S1 的 4/4/4/4 会串到 S2 的判分表上，实测）。 */
+  function syncScoresToRound() {
+    var st = curStation();
+    if (!st) { return; }
+    var tag = F.get('fde.scores_round', null);
+    if (tag !== st) {
+      if (tag && Object.keys(SCORES).length) { F.put('fde.scores_arch_' + tag, SCORES); }
+      SCORES = {}; F.put(F.KEY.SCORES, {});
+      F.put('fde.scores_round', st);
+    }
+  }
+  /* 空态卡：buildP7 首次渲染用；切回合后本回合没包时 renderGrading() 也复用它（1.18.22） */
+  function showGradingEmpty() {
+    if (!P7) return;
+    if (document.getElementById('fde-grading-empty')) return;
+    var st = curStation();
+    var empty = card('background:#fffbeb;border:1px solid #f3d08a;');
+    empty.id = 'fde-grading-empty';
+    empty.appendChild(h3('📭 ' + (st ? st + ' ' : '') + '还没有可判分的真提交包'));
+    var _msg = '<div style="font-size:13px;line-height:1.75">' +
+      '判分表与「<b>📢 发布结果到学员端</b>」按钮，<b>只会在导入真提交包之后出现</b>。' +
+      '本屏上方的「实时汇总」与 1–5 拨盘是 <b>📐 静态样例</b>，不保存分数、不参与计算。';
+    if (DRYS.length) {
+      _msg += '<br><br>⚠️ 当前已收下 <b>' + DRYS.length + ' 个 🧪 演练样本</b>（未开班时导出的），' +
+        '它们<b>不进判分表、不进排名</b>。<br>要产生真提交包：⑧ 控制台 → 勾「允许学员提交」→ ' +
+        '「保存配置并发布回合」→ 学员端 ③ 交付物表单重新导出（此时不再标 🧪）→ 再回到本屏导入。';
+    } else {
+      _msg += '<br><br>产生真提交包的顺序：⑧ 控制台 → 勾「允许学员提交」→ 「保存配置并发布回合」' +
+        '→ 学员端 ③ 交付物表单导出 JSON → 回到本屏顶部「📥 导入学员提交包」。';
+    }
+    var _mbox = el('div', '');
+    _mbox.innerHTML = _msg;
+    empty.appendChild(_mbox);
+    P7.appendChild(empty);
+  }
 
   function buildP7() {
     if (!P7) return;
@@ -438,31 +487,13 @@
     /* 恢复已导入的 */
     SUBS = F.get(F.KEY.SUBS, []) || [];
     SCORES = F.get(F.KEY.SCORES, {}) || {};
+    syncScoresToRound();
     DRYS = F.get(DRY_KEY, []) || [];
-    if (SUBS.length) { renderGrading(); }
+    if (subsCur().length) { renderGrading(); }
     /* —— 空态提示（2026-10-17 补）——
        判分表与「📢 发布结果到学员端」由 renderGrading() 渲染，而它只在 SUBS 非空时调用；
        没有真提交包时整块不存在，用户会搜到静态样例里的说明文字并以为按钮坏了。 */
-    if (!SUBS.length) {
-      var empty = card('background:#fffbeb;border:1px solid #f3d08a;');
-      empty.id = 'fde-grading-empty';   /* 导入成功后要能移除（见 renderGrading） */
-      empty.appendChild(h3('📭 还没有可判分的真提交包'));
-      var _msg = '<div style="font-size:13px;line-height:1.75">' +
-        '判分表与「<b>📢 发布结果到学员端</b>」按钮，<b>只会在导入真提交包之后出现</b>。' +
-        '本屏上方的「实时汇总」与 1–5 拨盘是 <b>📐 静态样例</b>，不保存分数、不参与计算。';
-      if (DRYS.length) {
-        _msg += '<br><br>⚠️ 当前已收下 <b>' + DRYS.length + ' 个 🧪 演练样本</b>（未开班时导出的），' +
-          '它们<b>不进判分表、不进排名</b>。<br>要产生真提交包：⑧ 控制台 → 勾「允许学员提交」→ ' +
-          '「保存配置并发布回合」→ 学员端 ③ 交付物表单重新导出（此时不再标 🧪）→ 再回到本屏导入。';
-      } else {
-        _msg += '<br><br>产生真提交包的顺序：⑧ 控制台 → 勾「允许学员提交」→ 「保存配置并发布回合」' +
-          '→ 学员端 ③ 交付物表单导出 JSON → 回到本屏顶部「📥 导入学员提交包」。';
-      }
-      var _mbox = el('div', '');
-      _mbox.innerHTML = _msg;   /* ⚠️ el() 第三参是文本，HTML 必须走 innerHTML（2026-10-17 修） */
-      empty.appendChild(_mbox);
-      P7.appendChild(empty);
-    }
+    if (!subsCur().length) { showGradingEmpty(); }
     if (DRYS.length) { renderDryRuns(); }
   }
 
@@ -526,12 +557,12 @@
     if (old) old.remove();
     /* ⚠️ 空态卡由 buildP7 只渲染一次；导入成功后必须移除，否则页面自相矛盾（2026-10-23 走查撞出） */
     var _emp = document.getElementById('fde-grading-empty');
-    if (_emp && SUBS.length) _emp.remove();
-    if (!P7 || !SUBS.length) return;
+    if (_emp && subsCur().length) _emp.remove();
+    if (!P7 || !subsCur().length) { showGradingEmpty(); return; }
 
     var box = card();
     box.id = 'fde-grading';
-    box.appendChild(h3('✍️ 判分 · ' + SUBS.length + ' 组'));
+    box.appendChild(h3('✍️ 判分 · ' + subsCur().length + ' 组'));
     box.appendChild(elHTML('div', 'font-size:12px;color:#6b7280;margin-bottom:12px;line-height:1.7;',
       '人工分一律 <b>1–5</b>，按 D06 §2.4 换算 <code>(评分−1)÷4</code>。<br>' +
       '<b style="color:#b45309">价值分口径随回合变（D06 v1.4 §2.1.1–§2.1.2）</b>：' +
@@ -539,7 +570,7 @@
         ? '<b>R1 由讲师打「预估的可核验性」1–5</b> —— 判据：① 收益口径是否选对（降本/增收/风控三分，严禁混算）' +
           '② 基线与上限是否写明 ③ 关键假设是否可核验。<b>R2 起改由平台自动带出，届时本框只读。</b>' +
           '<br><span style="color:#92400e">⚠️ <b>R1 不填价值分 ⇒ 该组总分算不出（显示 —），无法排名。</b></span>'
-        : ((window.FDE_POOL && SUBS.some(function (s) { return !!window.FDE_POOL.of(s.case_id || ''); }))
+        : ((window.FDE_POOL && subsCur().some(function (s) { return !!window.FDE_POOL.of(s.case_id || ''); }))
             ? '<b>价值分 = </b><code>Δ ÷ Δ上限</code>（0–1 率，<b>不换算</b>）。' +
               '<br><b style="color:#b45309">⚠️ 本案例是 <b>成本池型</b>（#05 精工机械）：Δ 由学员在「📊 成本池逐项表」里<b>逐项声明</b>的 C₀ / C₁ 加出来（平台只做加法，界面上没有能直填 Δ 的地方）。</b>' +
               '<br>· 分子 = <b>学员列出的项</b>之和（他列了哪些、漏了哪些，见本表每组下的「💰 成本池逐项声明」）。' +
@@ -595,6 +626,16 @@
      ⚠️ 若 R4/R5 判分时**还没有**锁定值,`effectiveInputs` 会回落到全量 V **并在来源里写明**,
         讲师看得到「⚠︎ 回落到全量」而不是悄悄用一个错的分母。 */
   var LOCKED = {};
+  /* ⭐ 1.18.22：LOCKED 原来只在内存 —— 刷新后 R4/R5 找不到 R3 冻结的 r_prod（价值分为空，实测）。
+     按组成对持久化：fde.locked = { 'T06': 1800000, 'T06.r': 0.75 }。 */
+  var LOCK_KEY = 'fde.locked';
+  (function () {
+    try {
+      var o = JSON.parse(localStorage.getItem(LOCK_KEY) || '{}') || {};
+      Object.keys(o).forEach(function (k) { LOCKED[k] = o[k]; });
+    } catch (e) {}
+  }());
+  function saveLocked() { try { localStorage.setItem(LOCK_KEY, JSON.stringify(LOCKED)); } catch (e) {} }
   /* 从包内 `items[].nums` 取原始参数。
      ⭐ v1.2 起一律走 `F.effectiveInputs` —— 案例级基线平台带入、分母取开班锁定范围,
         **不再从包里读 A/A′/c/k/M**(D04 v1.1 §4.3:学员不可改,包内同名值只作核对)。 */
@@ -605,7 +646,7 @@
       Object.keys(o).forEach(function (k) { n[k] = o[k]; });
     });
     var B = (window.FDE_ROUNDS && window.FDE_ROUNDS.base) ? window.FDE_ROUNDS.base((s && s.case_id) || 'C03') : {};
-    if (s && n.V_scope !== undefined) { LOCKED[s.team_id] = n.V_scope; }
+    if (s && n.V_scope !== undefined) { LOCKED[s.team_id] = n.V_scope; saveLocked(); }
     var sp = rspec();
     var key = (sp && sp.key) ? sp.key : 'R2';
     var ei = F.effectiveInputs(key, n, B, { V_scope: LOCKED[s ? s.team_id : ''] });
@@ -740,7 +781,7 @@
       er = { r: rUse, src: '沿用 R3 投产评审冻结的真实运行 r_prod = ' + rUse.toFixed(2) + '（方法论口径）',
              isProd: true, baseline: er.baseline };
     }
-    if (er.isProd && er.r !== null) { LOCKED[s.team_id + '.r'] = er.r; }
+    if (er.isProd && er.r !== null) { LOCKED[s.team_id + '.r'] = er.r; saveLocked(); }
     var vr = F.valueRate(s, P.inp, P.B.r_range ? P.B.r_range[1] : null, rUse);
     return { declared: true, ok: vr.ok, rate: vr.ok ? vr.rate : null,
              why: vr.ok ? '' : vr.why,
@@ -785,7 +826,12 @@
     var sp0 = rspec();
     var er0 = F.effectiveR((sp0 && sp0.key) || 'R2', n, s);
     var r = er0.r;
-    if (er0.isProd && r === null && LOCKED[s.team_id + '.r'] !== undefined) { r = LOCKED[s.team_id + '.r']; }
+    if (er0.isProd && r === null && LOCKED[s.team_id + '.r'] !== undefined) {
+      r = LOCKED[s.team_id + '.r'];
+      /* 1.18.22：回退到 R3 冻结值时，来源行也要改成「沿用」，否则 r 有值、来源却说「计数不全」 */
+      er0 = { r: r, src: '沿用 R3 投产评审冻结的真实运行 r_prod = ' + r.toFixed(2) + '（方法论口径）',
+              isProd: true, baseline: er0.baseline };
+    }
     var cost = F.computeCost(inp, r);
     var vr = F.valueRate(s, inp, B.r_range ? B.r_range[1] : null, r);
 
@@ -838,7 +884,10 @@
       td.appendChild(el('div', 'font-size:11.5px;color:#6b7280;',
         '讲师可据此要求现场重跑（D08 复核 b + c）。'));
     } else {
-      td.appendChild(el('div', 'color:#b45309;', '⚠︎ 本组未登记 EvalRun 产物 ⇒ 无 r 可采信。'));
+      /* 1.18.22：R3 起 r 来自真实运行 r_prod（包内 nums）—— 不能再说「无 r 可采信」 */
+      td.appendChild(el('div', 'color:#b45309;', er0.isProd
+        ? '⚠︎ 本组未登记 EvalRun 产物 ⇒ 无 EvalRun 基准可对比（r 用的是真实运行 r_prod）'
+        : '⚠︎ 本组未登记 EvalRun 产物 ⇒ 无 r 可采信。'));
     }
     tr.appendChild(td);
     return tr;
@@ -878,7 +927,7 @@
     t.appendChild(thead);
     var tb = el('tbody');
 
-    SUBS.forEach(function (s) {
+    subsCur().forEach(function (s) {
       var sc = SCORES[s.team_id] || defaultScore(s);
       var tr = el('tr', 'border-top:1px solid #eef0f3;');
 
@@ -1019,7 +1068,7 @@
     var ac = el('div', 'display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;');
     var pub = btn('📢 发布结果到学员端', true);
     pub.onclick = function () {
-      var rows = SUBS.map(function (s) {
+      var rows = subsCur().map(function (s) {
         var r = F.score(SCORES[s.team_id]);
         return Object.assign({ team_id: s.team_id, team_name: s.team_name || s.team_id,
           score_err: s.__tampered || null }, r);
@@ -1038,7 +1087,7 @@
           混在一个 payload 里以后必然有人误当分数用。 */
     var shareBtn = btn('📣 把各组申领记录分享到全班', false);
     shareBtn.onclick = function () {
-      var payload = F.claimsSummary(SUBS);
+      var payload = F.claimsSummary(subsCur());
       if (!payload.groups.length) { alert('还没有导入任何提交包，没有可分享的记录。'); return; }
       F.put(F.KEY.CLAIMPUB, payload);
       flash(box, '✅ 已把 ' + payload.groups.length + ' 组的申领记录分享到学员端（⑤ 评分看板可看；不计入分数）');
@@ -1055,7 +1104,7 @@
     csv.onclick = function () {
       var head = 'team,value_rate,engA,engB,engC,engD,judgeA,judgeB,judgeC,judgeD,gate,C,G,S,total,rank';
       var lines = [head];
-      var rows2 = SUBS.map(function (s) { return { s: s, r: F.score(SCORES[s.team_id]) }; });
+      var rows2 = subsCur().map(function (s) { return { s: s, r: F.score(SCORES[s.team_id]) }; });
       var rk = F.rank(rows2.map(function (x) { return Object.assign({ team_id: x.s.team_id }, x.r); }), 'total');
       rows2.forEach(function (x) {
         var sc = SCORES[x.s.team_id], r = x.r;
@@ -1076,9 +1125,9 @@
 
   var _recomputeBusy = false;
   function recompute() {
-    if (!SUBS.length) return;
+    if (!subsCur().length) return;
     F.put(F.KEY.SCORES, SCORES);
-    var rows = SUBS.map(function (s) {
+    var rows = subsCur().map(function (s) {
       return Object.assign({ team_id: s.team_id }, F.score(SCORES[s.team_id]));
     });
     var rk = F.rank(rows, 'total');
@@ -1112,7 +1161,7 @@
       g.appendChild(s);
 
       /* 给"价值分未填"的输入框上警示色,和 D 项一个做法 */
-      SUBS.forEach(function (sub) {
+      subsCur().forEach(function (sub) {
         var sc = SCORES[sub.team_id];
         var row = rows.filter(function (r) { return r.team_id === sub.team_id; })[0];
         if (!row || row.total !== null) return;
@@ -1155,7 +1204,7 @@
       for (var i = 1; i <= cfg.team_count; i++) { out.push((cfg.team_prefix || 'T') + ('0' + i).slice(-2)); }
     }
     /* 也把已导入提交包里的组并进来 —— 否则没设开班配置时这一屏是空的,讲师无从记录 */
-    SUBS.forEach(function (s) { if (s.team_id && out.indexOf(s.team_id) < 0) { out.push(s.team_id); } });
+    subsCur().forEach(function (s) { if (s.team_id && out.indexOf(s.team_id) < 0) { out.push(s.team_id); } });
     return out.sort();
   }
 
