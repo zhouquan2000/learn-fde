@@ -1208,7 +1208,11 @@
     (function restoreEvalRun() {
       var box = document.getElementById('fde-evalrun');
       if (!box) { return; }
-      var ev = (draft && draft.artifacts && draft.artifacts.eval) || null;
+      /* 1.18.25：只认当前回合的登记（切回合后不沿用上一回合的 EvalRun） */
+      var _crEv = currentRound ? currentRound() : (draft && draft.round);
+      var _byREv = (draft && draft.artifactsByRound) || {};
+      var ev = (_byREv[_crEv] && _byREv[_crEv].eval) ||
+               (draft && draft.round === _crEv && draft.artifacts && draft.artifacts.eval) || null;
       if (ev) {
         var m = ev.metrics || {};
         var put = function (k, v) {
@@ -1225,7 +1229,10 @@
     (function restorePool() {
       var box = document.getElementById('fde-pool-input');
       if (!box) { return; }
-      var pr = (draft && draft.artifacts && draft.artifacts.pool && draft.artifacts.pool.rows) || null;
+      var _crP = currentRound ? currentRound() : (draft && draft.round);
+      var _byRP = (draft && draft.artifactsByRound) || {};
+      var pr = (_byRP[_crP] && _byRP[_crP].pool && _byRP[_crP].pool.rows) ||
+               (draft && draft.round === _crP && draft.artifacts && draft.artifacts.pool && draft.artifacts.pool.rows) || null;
       var body = box.querySelector('.fde-poolbody');
       if (pr && pr.length && body) {
         body.innerHTML = '';
@@ -1255,6 +1262,13 @@
       var keepNpc = (old.npc_answers || []).filter(function (a) { return a && a.q && !curQ[a.q]; });
       cur.npc_answers = keepNpc.concat(cur.npc_answers || []);
     }
+    /* ⭐ 1.18.25：artifacts（EvalRun 登记 / 成本池）也按回合隔离 —— 否则切到 S3 时
+       登记表里还是 S2 的 v1.0 / r=0.72，S3 包会带着它导出（版本不符：R3 要 Eval v2.0）。 */
+    var _byR = (old && old.artifactsByRound) || {};
+    if (old && old.artifacts && !old.artifactsByRound && old.round) { _byR[old.round] = old.artifacts; }
+    var _curRound = cur.round || (currentRound ? currentRound() : '');
+    if (cur.artifacts) { _byR[_curRound] = cur.artifacts; } else if (_curRound) { delete _byR[_curRound]; }
+    cur.artifactsByRound = _byR;
     F.put(F.KEY.DRAFT, cur);
     if (window.__fdeRefresh) window.__fdeRefresh();
     renderProgress();   /* B12:清单的 7 个勾与标题计数必须跟着草稿走(stat 由 refresh() 管) */
