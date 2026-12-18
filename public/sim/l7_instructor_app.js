@@ -378,7 +378,11 @@
     if (!st) { return; }
     var tag = F.get('fde.scores_round', null);
     if (tag !== st) {
-      if (tag && Object.keys(SCORES).length) { F.put('fde.scores_arch_' + tag, SCORES); }
+      /* 1.18.24：升级前没有 tag（旧版打分记录）也要归档，不能静默清空 */
+      if (Object.keys(SCORES).length) {
+        var lastRound = tag || (F.get(F.KEY.RESULT, {}) || {}).round || 'prev';
+        F.put('fde.scores_arch_' + lastRound, SCORES);
+      }
       SCORES = {}; F.put(F.KEY.SCORES, {});
       F.put('fde.scores_round', st);
     }
