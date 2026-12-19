@@ -469,10 +469,21 @@
 
   /* ⭐ 1.18.27：spec / item 支持按案例覆写 —— C05 是成本池型核算（件数×率×价值），
      C03 的 V/A/A′/c 在 C05 卡里不存在 ⇒ 学员照卡填不出来、R2-02 门槛过不了（实测）。 */
-  var _R2_C05 = null, _R3_C05 = null;
+  var _C05 = {};
+  /* C05 的计数单位是「件」（C03 会话型才用「次」） */
+  function _c05Units(sp) {
+    sp.items.forEach(function (it) {
+      if (!it.nums || !it.nums.fields) { return; }
+      it.nums.fields.forEach(function (f) {
+        if (f.unit === '次/窗口') { f.unit = '件/窗口'; }
+        else if (f.unit === '次/月') { f.unit = '件/月'; }
+        else if (f.unit === '次') { f.unit = '件'; }
+      });
+    });
+    return sp;
+  }
   function spec(round, caseId) {
-    if (caseId === 'C05' && round === 'R2' && _R2_C05) { return _R2_C05; }
-    if (caseId === 'C05' && round === 'R3' && _R3_C05) { return _R3_C05; }
+    if (caseId === 'C05' && _C05[round]) { return _C05[round]; }
     return R[round] || null;
   }
   function list() { return ORDER.map(function (k) { return R[k]; }); }
@@ -681,7 +692,7 @@
       }
       if (it.id === 'R2-07') { it.title = '收益核算 C₀ → C₁ → Δ（含 TCO 四项）'; }
     });
-    _R2_C05 = sp;
+    _C05['R2'] = _c05Units(sp);
   }());
 
   /* ⭐ 1.18.29 · C05 的 R3 覆写 —— R3-06 的 V_scope（已批准范围月业务量，次/月）C05 没有：
@@ -696,7 +707,13 @@
         it.nums = { fields: [], must: [], derive: ['delta'] };
       }
     });
-    _R3_C05 = sp;
+    _C05['R3'] = _c05Units(sp);
+  }());
+
+  /* ⭐ 1.18.30 · C05 的 R4 / R5：只为把计数单位 次 → 件（R4-03 / 无 R5 单位项也稳妥） */
+  (function () {
+    if (R.R4) { _C05['R4'] = _c05Units(JSON.parse(JSON.stringify(R.R4))); }
+    if (R.R5) { _C05['R5'] = _c05Units(JSON.parse(JSON.stringify(R.R5))); }
   }());
 
   root.FDE_ROUNDS = {
