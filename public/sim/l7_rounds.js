@@ -469,9 +469,10 @@
 
   /* ⭐ 1.18.27：spec / item 支持按案例覆写 —— C05 是成本池型核算（件数×率×价值），
      C03 的 V/A/A′/c 在 C05 卡里不存在 ⇒ 学员照卡填不出来、R2-02 门槛过不了（实测）。 */
-  var _R2_C05 = null;
+  var _R2_C05 = null, _R3_C05 = null;
   function spec(round, caseId) {
     if (caseId === 'C05' && round === 'R2' && _R2_C05) { return _R2_C05; }
+    if (caseId === 'C05' && round === 'R3' && _R3_C05) { return _R3_C05; }
     return R[round] || null;
   }
   function list() { return ORDER.map(function (k) { return R[k]; }); }
@@ -681,6 +682,21 @@
       if (it.id === 'R2-07') { it.title = '收益核算 C₀ → C₁ → Δ（含 TCO 四项）'; }
     });
     _R2_C05 = sp;
+  }());
+
+  /* ⭐ 1.18.29 · C05 的 R3 覆写 —— R3-06 的 V_scope（已批准范围月业务量，次/月）C05 没有：
+     C05 是成本池型，Δ上限 = 本单元可影响池（③④⑤，¥4,953.8 万），不用 V_scope。
+     不覆写学员端会显示「待开班锁定 ……（missing）」。 */
+  (function () {
+    if (!R.R3) { return; }
+    var sp = JSON.parse(JSON.stringify(R.R3));
+    sp.items.forEach(function (it) {
+      if (it.id === 'R3-06') {
+        it.hint = 'Δ上限 = 本单元可影响池（③④⑤）—— 学员端不显示分母，由讲师侧核定';
+        it.nums = { fields: [], must: [], derive: ['delta'] };
+      }
+    });
+    _R3_C05 = sp;
   }());
 
   root.FDE_ROUNDS = {
