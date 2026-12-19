@@ -840,13 +840,13 @@ a.logo:hover b{text-decoration:underline}
       <div class="fieldset">
         <label class="f">03 · 主价值声明 <span class="badge b-gate">门槛</span><span class="badge b-hot">定轨</span></label>
         <div class="hint"><b>必须主动选</b>，不选＝本门槛项未达成。选择将决定后续计分轨（增收 / 降本 / 风控 / 提效）。</div>
-        <select class="fde-track"><option value="">请选择 —— 将决定后续计分轨</option><option value="降本">降本 —— 峰值外包削减 + 座席人分钟节省</option><option value="增收">增收 —— 售前导购转化（⚠️ 公式不同，严禁与降本加总）</option><option value="风控">风控 —— 退款时效治理（走门槛项）</option></select>
+        <select class="fde-track" id="fde-track"><option value="">请选择 —— 将决定后续计分轨</option><option value="降本">降本 —— 峰值外包削减 + 座席人分钟节省</option><option value="增收">增收 —— 售前导购转化（⚠️ 公式不同，严禁与降本加总）</option><option value="风控">风控 —— 退款时效治理（走门槛项）</option></select>
       </div>
 
       <div class="fieldset">
         <label class="f">04 · ⭐ 排除理由 <span class="badge b-hot">本回合最高权重</span></label>
         <div class="hint">逐一说明<b>为什么不选</b>其余 3 个候选。这是本回合的核心考点 —— 只说「选了 A」不得分。</div>
-        <textarea style="min-height:124px" placeholder="候选 B（售前导购与转化）：卡里明说属「增收」不是「降本」，转化率基准 3.2%、客单价 ¥280 —— 收益公式与降本不同，且归因难，本期先不选……&#10；候选 A（大促峰值弹性）：陷阱是「只在峰值省钱」，必须按全年摊销，不能只算双 11 那两天，我们要把口径钉死……"></textarea>
+        <textarea id="fde-r1-excl" style="min-height:124px" placeholder="候选 B（售前导购与转化）：卡里明说属「增收」不是「降本」，转化率基准 3.2%、客单价 ¥280 —— 收益公式与降本不同，且归因难，本期先不选……&#10；候选 A（大促峰值弹性）：陷阱是「只在峰值省钱」，必须按全年摊销，不能只算双 11 那两天，我们要把口径钉死……"></textarea>
         <div class="calc-note">
           <b>评分提示</b>：D06 §2.3 中「排除理由」占<b>判断分权重 40%</b>，而判断分占总成绩 25%。
           漏掉或写空话，是分数掉得最快的地方。
@@ -861,8 +861,8 @@ a.logo:hover b{text-decoration:underline}
 
       <div class="fieldset">
         <label class="f">06 · 负责人态度判读 + 应对策略 <span class="badge b-cont">连续分</span></label>
-        <div class="hint">读「该试点业务单元实际负责人」，判断<b>俞敏</b>的处境，并给出你的应对。这是「是否读卡」的照妖镜。<br>⚠️ 她的态度<b>由你的行为触发</b>，不是预设档位（C105）—— 你问什么，决定你听到什么。</div>
-        <textarea placeholder="判读：俞敏今年背转化指标，但考核表仍是「每会话成本」—— 做转化她要花预算，年底看表成本反而涨了。她的犹豫源于激励错配，而非不认可技术……&#10；应对：先把「转化收益记在谁的账上、怎么被确认」讲清楚，再把第一期价值锚定在她考核表能兑现的指标上……"></textarea>
+        <div class="hint">读「该试点业务单元实际负责人」，判断<b data-case="C03">俞敏</b><b data-case="C05">邱建平</b>的处境，并给出你的应对。这是「是否读卡」的照妖镜。<br>⚠️ <span data-case="C03">她</span><span data-case="C05">他</span>的态度<b>由你的行为触发</b>，不是预设档位（C105）—— 你问什么，决定你听到什么。</div>
+        <textarea id="fde-r1-owner" placeholder="判读：俞敏今年背转化指标，但考核表仍是「每会话成本」—— 做转化她要花预算，年底看表成本反而涨了。她的犹豫源于激励错配，而非不认可技术……&#10；应对：先把「转化收益记在谁的账上、怎么被确认」讲清楚，再把第一期价值锚定在她考核表能兑现的指标上……"></textarea>
       </div>
 
       <div class="fieldset" style="margin-bottom:0">
@@ -1009,7 +1009,7 @@ a.logo:hover b{text-decoration:underline}
 </section>
 
 <div class="footnote">
-  <b>L7 界面原型 v0.4（学员端 P1–P7）</b> · 最后改动 2026-12-19 · 资源版本 1.18.26 ·
+  <b>L7 界面原型 v0.4（学员端 P1–P7）</b> · 最后改动 2026-12-19 · 资源版本 1.18.27 ·
   <code>零外部 CDN</code> <code>零外部字体</code> <code>零持续动效</code> <code>零毛玻璃</code><br>
   默认浅色（长时段阅读优先）；<b>深色为可切换主题</b>，对比度已下调避免晕光 ·
   对比度全部经 <code>contrast_check.py</code> 实算 WCAG<br>
@@ -1313,7 +1313,7 @@ document.addEventListener('keydown',function(e){ if(e.key==='Escape') closeM(); 
 
 <script is:inline>
 (function () {
-  var files = ['/sim/l7_core.js?v=1.18.26','/sim/l7_rounds.js?v=1.18.26','/sim/l7_student_app.js?v=1.18.26'];
+  var files = ['/sim/l7_core.js?v=1.18.27','/sim/l7_rounds.js?v=1.18.27','/sim/l7_student_app.js?v=1.18.27'];
   var i = 0;
   function next() {
     if (i >= files.length) { return; }

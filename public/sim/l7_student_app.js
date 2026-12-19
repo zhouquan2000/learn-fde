@@ -121,7 +121,7 @@
         (记 B16)。发布 S2–S5 后清单/表单仍是 R1 的,与目录里的项数自相矛盾 ——
         和 B4/B12/B14 同属「静态度量冒充实际状态」。 */
   function roundKey() { return RD ? RD.keyOf(currentRound()) : null; }
-  function roundSpec() { return RD ? RD.spec(roundKey()) : null; }
+  function roundSpec() { return RD ? RD.spec(roundKey(), curCase()) : null; }
 
   /* 交付物清单:整体按目录重建 */
   function renderItemList() {
@@ -176,7 +176,7 @@
   function itemHasContent(i) {
     if (i.value !== null && i.value !== undefined && String(i.value).trim().length > 0) { return true; }
     if (i.nums && Object.keys(i.nums).length) {
-      var sp = (RD && RD.item) ? RD.item(roundKey() || 'R1', i.item_id) : null;
+      var sp = (RD && RD.item) ? RD.item(roundKey() || 'R1', i.item_id, curCase()) : null;
       var must = (sp && sp.nums && sp.nums.must) || [];
       if (!must.length) { return true; }
       return must.every(function (k) {
@@ -908,7 +908,7 @@
   function npcPool() {
     var R = window.FDE_ROUNDS;
     if (!R || !R.spec) return [];
-    var s = R.spec(roundKey() || 'R1');
+    var s = R.spec(roundKey() || 'R1', curCase());
     return (s && s.npc) || [];
   }
 
@@ -1056,7 +1056,7 @@
       if (Object.keys(nv).length) { item.nums = nv; }
       /* ⭐ 1.18.23：数值项的「有交付」不能只认文字框 —— must 字段填齐也算
          （此前填了 V/A/A′/c 仍显示 0/10；门槛 02 也过不了）。 */
-      var _spc = (RD && RD.item) ? RD.item(rkp, rkp + '-' + id) : null;
+      var _spc = (RD && RD.item) ? RD.item(rkp, rkp + '-' + id, curCase()) : null;
       var _must = (_spc && _spc.nums && _spc.nums.must) || [];
       var _mustOk = _must.length > 0 && _must.every(function (k) {
         return nv[k] !== undefined && nv[k] !== null && String(nv[k]).trim() !== '';
@@ -1582,6 +1582,37 @@
     };
     var ta = document.querySelector('.fde-rank-why');
     if (ta && PH[cid]) { ta.setAttribute('placeholder', PH[cid]); }
+
+    /* ⭐ 1.18.27 · C05 静态文案按案例切（9-30 接 C05 时这几处没跟上，实测）：
+       ① 主价值声明三个选项的描述还是 C03；② 排除理由 / 负责人判读两处占位文本还是 C03。 */
+    var TRACK = {
+      C03: ['降本 —— 峰值外包削减 + 座席人分钟节省',
+            '增收 —— 售前导购转化（⚠️ 公式不同，严禁与降本加总）',
+            '风控 —— 退款时效治理（走门槛项）'],
+      C05: ['降本 —— 废品/返工 + 停线罚款 + 质检人力（⚠️ 过杀成本必须计入，否则高估收益）',
+            '增收 —— 一次合格率提升 → 承接更多订单 / 减少违约金（⚠️ 公式不同）',
+            '风控 —— 安全生产（设备预警防事故）（走门槛项）']
+    };
+    var tsel = document.getElementById('fde-track');
+    if (tsel && TRACK[cid]) {
+      var _tv = ['降本', '增收', '风控'];
+      for (var _ti = 0; _ti < tsel.options.length; _ti++) {
+        var _vi = _tv.indexOf(tsel.options[_ti].value);
+        if (_vi >= 0) { tsel.options[_ti].text = TRACK[cid][_vi]; }
+      }
+    }
+    var EXCLP = {
+      C03: '候选 B（售前导购与转化）：卡里明说属「增收」不是「降本」，转化率基准 3.2%、客单价 ¥280 —— 收益公式与降本不同，且归因难，本期先不选……\n候选 A（大促峰值弹性）：陷阱是「只在峰值省钱」，必须按全年摊销，不能只算双 11 那两天，我们要把口径钉死……',
+      C05: '候选 B（关键设备预测性维护）：故障样本稀缺 —— 一年只有几十次真实故障，监督学习训不起来，本期先不选……\n候选 D（换线排程优化）：最容易做出东西，但价值天花板中等，作为保底项而非首选……'
+    };
+    var exTa = document.getElementById('fde-r1-excl');
+    if (exTa && EXCLP[cid]) { exTa.placeholder = EXCLP[cid]; }
+    var OWNP = {
+      C03: '判读：俞敏今年背转化指标，但考核表仍是「每会话成本」—— 做转化她要花预算，年底看表成本反而涨了。她的犹豫源于激励错配，而非不认可技术……\n应对：先把「转化收益记在谁的账上、怎么被确认」讲清楚，再把第一期价值锚定在她考核表能兑现的指标上……',
+      C05: '判读：邱建平一年最怕两件事 —— 一个流出、一个停线（停线一小时八万）；他手上最稀缺的是改造窗口（每年仅 2 次、每次 ≤72h）。\n应对：先正面答他三句 —— 数据从哪拿、一年坏几十次怎么训、动控制逻辑谁签字；再把「这笔钱记在谁账上」讲清楚……'
+    };
+    var owTa = document.getElementById('fde-r1-owner');
+    if (owTa && OWNP[cid]) { owTa.placeholder = OWNP[cid]; }
   }
 
   /* ══════════════════════════════════════════════════════════════════

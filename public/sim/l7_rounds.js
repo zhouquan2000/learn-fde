@@ -467,14 +467,20 @@
           judA: '批次边界冻结', judB: '两个结项分开', judC: '不扩张也合格', judD: 'D 项 ↓' }
   };
 
-  function spec(round) { return R[round] || null; }
+  /* ⭐ 1.18.27：spec / item 支持按案例覆写 —— C05 是成本池型核算（件数×率×价值），
+     C03 的 V/A/A′/c 在 C05 卡里不存在 ⇒ 学员照卡填不出来、R2-02 门槛过不了（实测）。 */
+  var _R2_C05 = null;
+  function spec(round, caseId) {
+    if (caseId === 'C05' && round === 'R2' && _R2_C05) { return _R2_C05; }
+    return R[round] || null;
+  }
   function list() { return ORDER.map(function (k) { return R[k]; }); }
   /* 该回合的交付物 id 全集(用于校验提交包里的 items 是否齐全) */
   function itemIds(round) {
     var s = spec(round); return s ? s.items.map(function (i) { return i.id; }) : [];
   }
-  function item(round, id) {
-    var s = spec(round); if (!s) { return null; }
+  function item(round, id, caseId) {
+    var s = spec(round, caseId); if (!s) { return null; }
     for (var i = 0; i < s.items.length; i++) { if (s.items[i].id === id) { return s.items[i]; } }
     return null;
   }
@@ -649,6 +655,33 @@
       C0_published: 89200000
     }
   };
+
+  /* ⭐ 1.18.27 · C05 的 R2 覆写（R2-02 基线字段 + R2-07 标题）
+     数据全部逐字取自 `11_客户卡_05_精工机械_v1.5` §6：
+       Q 12,400,000 件；一次合格率 94.3% = 0.943；F₀ ¥6,200 万；D 340 小时；p ¥8 万/小时。 */
+  (function () {
+    if (!R.R2) { return; }
+    var sp = JSON.parse(JSON.stringify(R.R2));
+    sp.items.forEach(function (it) {
+      if (it.id === 'R2-02') {
+        it.title = '基线实测值（Q / 一次合格率 / F₀ / D / p，取自客户卡）';
+        it.hint = '⭐ 照客户卡 §6 抄基线 —— 过杀率的分母要自己定并写出依据';
+        it.nums = {
+          fields: [
+            { k: 'Q',          label: '年产量 Q',             unit: '件/年',   src: 'card' },
+            { k: 'yield_rate', label: '一次合格率',           unit: '率 0–1',  src: 'card', conv: '94.3% = 0.943' },
+            { k: 'F0',         label: '废品与返工年损失 F₀',  unit: '元/年',   src: 'card', conv: '¥6,200 万' },
+            { k: 'D',          label: '年非计划停机 D',       unit: '小时/年', src: 'card', conv: '340 小时' },
+            { k: 'p',          label: '停线罚款 p',           unit: '元/小时', src: 'card', conv: '¥8 万/小时' }
+          ],
+          must: ['Q', 'yield_rate', 'F0', 'D', 'p'],
+          derive: ['C0']
+        };
+      }
+      if (it.id === 'R2-07') { it.title = '收益核算 C₀ → C₁ → Δ（含 TCO 四项）'; }
+    });
+    _R2_C05 = sp;
+  }());
 
   root.FDE_ROUNDS = {
     VERSION: '1.0',
