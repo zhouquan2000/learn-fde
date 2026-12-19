@@ -679,6 +679,14 @@
 
     var rEv = F.evalRate({ artifacts: { eval: ev } });
     if (rEv === null) { return; }
+    /* ⭐ 1.18.28：池型案例（C05）不走 V/A/A′/c 这套 computeCost —— 价值分在『成本池逐项表』里。
+       不先分流就会显示「参数还没填齐（缺 V / A / A′ / r）」的误导提示（C05 S5 走查撞出）。 */
+    if (F.costModel && F.costModel(curCase()) === 'pool') {
+      out.appendChild(cl('div', 'fde-numv',
+        '✅ EvalRun 登记已采信：r = ' + rEv +
+        '　（本案例是成本池型核算：价值分由『📊 成本池逐项表』的 C₀ / C₁ 加总得出，r 不进 Δ）'));
+      return;
+    }
     var B = (RD && RD.base) ? RD.base(curCase()) : {};
     var _n3 = numsAll(), _k3 = roundKey() || 'R2';
     if (_n3.V_scope !== undefined && _n3.V_scope !== null) { F.put('fde.lock', { V_scope: _n3.V_scope }); }
