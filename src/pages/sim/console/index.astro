@@ -160,6 +160,31 @@ td.mono,th.mono{font-family:var(--mono);font-size:12.5px}
   color:var(--faint);line-height:2}
 .footnote code{background:var(--surf2);padding:1.5px 6px;border-radius:5px;color:var(--muted)}
 .hide{display:none!important}
+
+:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
+.fde-guide{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:18px 0;padding:14px 16px;border:1px solid var(--border);border-left:4px solid var(--cyan);background:var(--surf);border-radius:10px;font-size:14px}
+.fde-guide span{flex:1 1 300px;color:var(--muted)}
+.fde-guide button,.fde-jump{font:inherit;font-weight:600;cursor:pointer;background:var(--surf);color:var(--cyan);border:1px solid var(--border);padding:8px 13px;border-radius:8px}
+.fde-guide button:hover,.fde-jump:hover{border-color:var(--cyan)}
+.fde-guide button:last-child{background:var(--ink);color:var(--surf)}
+.fde-jump{align-self:center;font-size:13px;flex-shrink:0;margin-left:auto}
+.fieldset{scroll-margin-top:88px}
+.fieldset:focus{outline:2px solid var(--cyan);outline-offset:6px;border-radius:5px}
+#fde-status-bar{color:#34323d}
+[data-theme=dark] nav.tabs button[aria-selected=true],[data-theme=dark] .role.on{color:#111119}
+.grid>*,.grid2>*,.grid3>*,.card,.dbody{min-width:0;overflow-wrap:anywhere}
+@media(max-width:950px){
+ header{position:static}.hbar{height:auto;gap:8px;flex-wrap:wrap;padding-block:12px}
+ .wrap,.page{padding-inline:14px}.hsep{display:none}
+ nav.tabs button,.tab{padding:9px 11px}
+ .card{overflow-x:auto}.drow{padding:12px 9px;gap:7px}
+ input,textarea,select{max-width:100%}
+}
+@media(max-width:540px){
+ h1{font-size:22px}.fde-guide button{flex:1 1 auto}
+ .drow{flex-wrap:wrap}.dbody{flex:1 1 55%}
+ .fde-jump{padding:7px 10px}
+}
 </style>
 <style is:global>
 a.logo{text-decoration:none;color:inherit}
@@ -196,60 +221,11 @@ a.logo:hover b{text-decoration:underline}
   <h1 data-fde-h1="&#123;S&#125; · &#123;N&#125; —— 开班与回合发布">S1 · 挑活——筛选用例 —— 开班与回合发布</h1>
   <p class="sub">管住三件事：<b>谁在哪个组</b>、<b>这一回合各组做哪张卡</b>、<b>什么时候收卷</b>。</p>
 
-  <div class="note ok" style="border-left:4px solid #0f7a3d">
-    <b>✅ 状态层已接通（方案 A-δ）。</b> 本屏的「🎓 开班配置」是<b>真实功能</b> ——
-    保存后写入浏览器本地状态，学员端读同一份（同一台机器同一浏览器）。
-    <br>提交通道两条：<b>① 学员导出 JSON 提交包 → 讲师在此导入判分</b>（首跑用这条）;
-    <b>② 飞书表单</b>（在配置里填链接，真实开班用，站点无需改造）。
-    <br>下面两张卡（<span class="mono">开班设置</span> / <span class="mono">选卡</span>）是<b>📐 设计意向样例</b>，数据为静态示意，不作为操作依据。
-  </div>
-
-  <div class="grid2">
-    <div class="card" style="opacity:.72">
-      <h3 style="margin-top:0">📐 设计意向 · 开班设置<span class="mono" style="font-size:11px;color:var(--faint);font-weight:400">（静态样例）</span></h3>
-      <table>
-        <tr><td>学员人数</td><td class="mono">24</td></tr>
-        <tr><td>分组方式</td><td>4 人 / 组 → <b>6 组</b></td></tr>
-        <tr><td>组名规则</td><td class="mono">T01 … T06</td></tr>
-        <tr><td>课程时长</td><td>5 天 4 夜</td></tr>
-        <tr><td>语言</td><td>中文 / English（顶栏切换）</td></tr>
-      </table>
-      <button class="tab" disabled title="📐 静态样例，未接线；真实操作见下方判分表" style="opacity:.5;cursor:not-allowed" style="margin-top:6px;opacity:.5;cursor:not-allowed">编辑开班设置</button>
-      <span class="mono" style="font-size:12px;color:var(--faint)">← 📐 样例，实际用上方「🎓 开班配置」</span>
-    </div>
-
-    <div class="card" style="opacity:.72">
-      <h3 style="margin-top:0">📐 设计意向 · 选卡（本回合用哪张）<span class="mono" style="font-size:11px;color:var(--faint);font-weight:400">（静态样例，实际用上方配置）</span></h3>
-      <p style="font-size:13.5px">从 15 张客户卡中挑。按 <b>§6.4</b>：卡内必须限定候选单元 3–5 个且难度档位相当。</p>
-      <table>
-        <tr><th>卡</th><th>行业 × 单元</th><th>总分</th></tr>
-        <tr style="background:#fffbeb"><td class="mono"><b>#03 ⭐</b></td><td><b>零售电商 × 客服售后</b> <span style="font-size:11px;color:#92400e">（首期已定，C107）</span></td><td class="mono"><b>37.0</b></td></tr>
-        <tr><td class="mono">#09</td><td>电信 × 网络运维</td><td class="mono">35.0</td></tr>
-        <tr><td class="mono">#11</td><td>物流 × 调度</td><td class="mono">34.0</td></tr>
-      </table>
-      <div class="note info" style="margin:10px 0 6px">
-        <b>⭐ 同卡 PK 的硬前提</b>（D06 ⑤）：本回合<b>6 个组必须做同一张卡</b>，率才直接可比。
-        若做不到 → 整个 D06 的 PK 前提崩塌（见 D8）。
-      </div>
-      <button class="tab" disabled title="📐 静态样例，未接线；真实操作见下方判分表" style="opacity:.5;cursor:not-allowed">锁定本回合用卡</button>
-      <span class="mono" style="font-size:12px;color:var(--faint)">← 📐 样例，实际用上方「🎓 开班配置」</span>
-    </div>
-  </div>
-
-  <h2>各组进度总览<span class="mono" style="font-size:12px;color:var(--faint);font-weight:400"> · 📐 静态样例（真实进度见 P7 导入后的判分表）</span></h2>
-  <div class="card">
-    <table>
-      <tr><th>组</th><th>人数</th><th>交付物</th><th>提交时间</th><th>判分状态</th></tr>
-      <tr><td class="mono">T01</td><td class="mono">4</td><td class="mono">7 / 7</td><td class="mono">03:41:22</td><td><span class="badge b-cont">已判分</span></td></tr>
-      <tr><td class="mono">T02</td><td class="mono">4</td><td class="mono">7 / 7</td><td class="mono">03:52:08</td><td><span class="badge b-cont">已判分</span></td></tr>
-      <tr><td class="mono">T03</td><td class="mono">4</td><td class="mono">7 / 7</td><td class="mono">03:58:44</td><td><span class="badge b-half">待人工判分</span></td></tr>
-      <tr><td class="mono">T04</td><td class="mono">4</td><td class="mono">6 / 7</td><td class="mono">—</td><td><span class="badge b-hot">未交齐</span></td></tr>
-      <tr><td class="mono">T05</td><td class="mono">4</td><td class="mono">7 / 7</td><td class="mono">03:59:51</td><td><span class="badge b-half">待人工判分</span></td></tr>
-      <tr><td class="mono">T06</td><td class="mono">4</td><td class="mono">0 / 7</td><td class="mono">—</td><td><span class="badge b-ghost">未开始</span></td></tr>
-    </table>
-    <div class="note" style="margin-bottom:0">
-      <b>📐 本表 = 设计意向的静态样例。</b> 真实提交与判分进度请看 <b>P9 评分工作台</b>的判分表（那里是导入的<b>真数据</b>）。
-    </div>
+  
+  <div class="fde-guide">
+    <span><b>开班顺序</b>　核对分组、案例与回合，保存并发布，再生成组卡。配置保存在本机当前浏览器，其他设备不会自动同步。收卷后到评分工作台导入 JSON 提交包。</span>
+    <button type="button" onclick="document.querySelector('[data-p=p8]').click()">甲方质询</button>
+    <button type="button" onclick="document.querySelector('[data-p=p7]').click()">导入与判分</button>
   </div>
 </section>
 
@@ -257,7 +233,8 @@ a.logo:hover b{text-decoration:underline}
 <section id="p7" class="hide">
   <div class="lbl">Scoring Workbench · 评分工作台</div>
   <h1 data-fde-h1="&#123;S&#125; · &#123;N&#125; —— 判分">S1 · 挑活——筛选用例 —— 判分</h1>
-  <p class="sub">
+  <p class="sub">先导入本回合的提交包，再核对组号、门槛和计算结果。人工评分后，检查总分再发布。</p>
+        <details style="margin:14px 0"><summary style="cursor:pointer">查看静态评分示例（不计入成绩）</summary><p class="sub">
     脚本能算的<b>已经算好了</b>（价值分、工程分主体），你只需要处理<b>机器判不了的那部分</b>（工程分 C、判断分 A–D、门槛）。
     左边选组，右边判分。
   </p>
@@ -549,7 +526,8 @@ a.logo:hover b{text-decoration:underline}
       </div>
     </div>
   </div>
-</section>
+</details>
+        </section>
 
 <!-- ═══════════════════ P10 甲方质询记录台 ═══════════════════ -->
 <section id="p8" class="hide">
@@ -582,13 +560,7 @@ a.logo:hover b{text-decoration:underline}
   </div>
 </section>
 
-<div class="footnote">
-  L7 界面原型 v0.4（讲师端） · 最后改动 2026-12-19 · 资源版本 1.18.30 ·
-  <code>零外部 CDN</code> <code>零外部字体</code> <code>零动效</code> <code>零毛玻璃</code><br>
-  分项构成来自 <code>14_D06 定稿 v1.5</code> §2/§3/§6；数据采集来自 §8；交付物字段来自 <code>08_D04 定稿 v1.4</code>。<br>
-  默认浅色（长时段阅读优先）；深色为可切换主题，对比度已下调避免晕光 · 对比度全部经 <code>contrast_check.py</code> 实算。<br>
-  <b>P8 控制台 / P9 评分工作台 / P10 甲方质询 = 已接通（状态层 A-δ）</b>。
-</div>
+<div class="footnote">讲师工作台 · 切换设备前请先保存提交包和评分记录。重置开班会清除本机课堂数据。 · 资源版本 1.18.30</div>
 
 </div>
 
