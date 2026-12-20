@@ -244,6 +244,32 @@ textarea{resize:vertical;min-height:84px;line-height:1.75}
 .tool[data-s1="1"]{background:var(--violet-t);border-color:var(--violet)}
 .tool[data-s1="1"]::after{content:"本回合用";font-size:11px;font-weight:650;
   color:var(--violet);align-self:center;flex:none;white-space:nowrap}
+
+
+:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
+.fde-guide{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:18px 0;padding:14px 16px;border:1px solid var(--border);border-left:4px solid var(--cyan);background:var(--surf);border-radius:10px;font-size:14px}
+.fde-guide span{flex:1 1 300px;color:var(--muted)}
+.fde-guide button,.fde-jump{font:inherit;font-weight:600;cursor:pointer;background:var(--surf);color:var(--cyan);border:1px solid var(--border);padding:8px 13px;border-radius:8px}
+.fde-guide button:hover,.fde-jump:hover{border-color:var(--cyan)}
+.fde-guide button:last-child{background:var(--ink);color:var(--surf)}
+.fde-jump{align-self:center;font-size:13px;flex-shrink:0;margin-left:auto}
+.fieldset{scroll-margin-top:88px}
+.fieldset:focus{outline:2px solid var(--cyan);outline-offset:6px;border-radius:5px}
+#fde-status-bar{color:#34323d}
+[data-theme=dark] nav.tabs button[aria-selected=true],[data-theme=dark] .role.on{color:#111119}
+.grid>*,.grid2>*,.grid3>*,.card,.dbody{min-width:0;overflow-wrap:anywhere}
+@media(max-width:950px){
+ header{position:static}.hbar{height:auto;gap:8px;flex-wrap:wrap;padding-block:12px}
+ .wrap,.page{padding-inline:14px}.hsep{display:none}
+ nav.tabs button,.tab{padding:9px 11px}
+ .card{overflow-x:auto}.drow{padding:12px 9px;gap:7px}
+ input,textarea,select{max-width:100%}
+}
+@media(max-width:540px){
+ h1{font-size:22px}.fde-guide button{flex:1 1 auto}
+ .drow{flex-wrap:wrap}.dbody{flex:1 1 55%}
+ .fde-jump{padding:7px 10px}
+}
 </style>
 <style is:global>
 a.logo{text-decoration:none;color:inherit}
@@ -415,6 +441,12 @@ a.logo:hover b{text-decoration:underline}
   <div class="lbl">Round Workspace · 回合工作台</div>
   <h1 data-fde-h1="&#123;S&#125; · &#123;N&#125; —— &#123;D&#125;">S1 · 挑活——筛选用例 —— 试点业务单元切入决策包</h1>
   <p class="sub" data-fde-sub>本回合的胜负手是 <b>「说不」的能力</b>：核心不是选中，而是<b>排除</b>。你要从 4 个候选试点业务单元里挑 1 个，并把另外 3 个为什么不选说清楚。</p>
+  <div class="fde-guide">
+    <span><b>本回合怎么做</b>　先在页首设置组号，核对案例和回合。阅读客户档案后，点击清单中的「填写」逐项作答。勾选仅表示已有内容，提交前还需检查门槛。</span>
+    <button type="button" id="fde-read">读客户档案</button>
+    <button type="button" id="fde-resume">继续填写</button>
+  </div>
+
 
   <div class="grid g13" style="margin-top:26px">
     <div class="card">
@@ -1008,15 +1040,7 @@ a.logo:hover b{text-decoration:underline}
   </div>
 </section>
 
-<div class="footnote">
-  <b>L7 界面原型 v0.4（学员端 P1–P7）</b> · 最后改动 2026-12-19 · 资源版本 1.18.30 ·
-  <code>零外部 CDN</code> <code>零外部字体</code> <code>零持续动效</code> <code>零毛玻璃</code><br>
-  默认浅色（长时段阅读优先）；<b>深色为可切换主题</b>，对比度已下调避免晕光 ·
-  对比度全部经 <code>contrast_check.py</code> 实算 WCAG<br>
-  交付物字段来自 <code>08_D04 定稿 v1.1</code> · 评分结构来自 <code>14_D06 定稿 v1.4</code> ·
-  客户档案（②）取自 <code class="mono">11_客户卡_03_优选生活_v1.3</code> 与 <code class="mono">11_客户卡_05_精工机械_v1.5</code> 正文；负责人档案在讲师侧的 <code class="mono">19_NPC卡片层_03</code> / <code class="mono">19_NPC卡片层_05</code>（学员端 ② 页只见<b>学员可见层</b>，隐藏顾虑不入学员端）<br>
-  ✅ <b>状态层已接入</b>（方案 A-δ）—— 交付物表单自动存草稿、可导出<b>带指纹</b>的提交包；讲师判分后成绩回传到此页
-</div>
+<div class="footnote">学员工作台 · 草稿保存在当前浏览器。正式提交时请导出 JSON 并按讲师要求交卷。 · 资源版本 1.18.30</div>
 
 <!-- ══════════ ⑥ POC 资料包（学员视角 · 案例 #05 精工机械） ══════════ -->
 <section class="screen">
@@ -1310,6 +1334,45 @@ function dt(i,btn){
 document.addEventListener('keydown',function(e){ if(e.key==='Escape') closeM(); });</script>
 
 <!-- ───── 状态层 A-δ:本地核心 + 交互层（零外部依赖）───── -->
+
+
+
+
+<script is:inline>(function(){
+  const list=document.querySelector('.dlist');
+  const tabs=document.querySelectorAll('nav.tabs button');
+  if(!list || !tabs[2]) return;
+  function openField(row){
+    const rows=Array.from(list.querySelectorAll('.drow[data-item]'));
+    const fields=document.querySelectorAll('#fde-fields .fieldset');
+    const field=fields[rows.indexOf(row)];
+    tabs[2].click();
+    if(!field || fields.length!==rows.length) return;
+    field.tabIndex=-1;
+    field.setAttribute('role','group');
+    const label=field.querySelector('label.f');
+    if(label) field.setAttribute('aria-label',label.textContent.trim());
+    field.focus({preventScroll:true});
+    field.scrollIntoView({block:'start',behavior:'instant'});
+  }
+  function linkRows(){
+    list.querySelectorAll('.drow[data-item]').forEach(row=>{
+      if(row.querySelector('.fde-jump')) return;
+      const btn=document.createElement('button');
+      btn.type='button';btn.className='fde-jump';btn.textContent='填写';
+      btn.setAttribute('aria-label','填写 '+row.dataset.item+' '+(row.querySelector('.dtitle')?.textContent||''));
+      btn.onclick=()=>openField(row);
+      row.appendChild(btn);
+    });
+  }
+  linkRows();
+  new MutationObserver(linkRows).observe(list,{childList:true});
+  document.getElementById('fde-read').onclick=()=>tabs[1].click();
+  document.getElementById('fde-resume').onclick=()=>{
+    const row=Array.from(list.querySelectorAll('.drow[data-item]')).find(r=>!r.querySelector('.tick.done'));
+    if(row) openField(row); else tabs[2].click();
+  };
+})();</script>
 
 <script is:inline>
 (function () {
