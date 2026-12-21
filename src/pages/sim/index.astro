@@ -9,6 +9,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>学员端 · FDE 模拟商战</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <!-- 主题须在首次绘制前定好,否则深色用户会看到白屏闪一下 -->
   <script is:inline>try{var t=localStorage.getItem('fde.theme');if(t==='dark')document.documentElement.dataset.theme='dark';}catch(e){}</script>
 <style is:global>
@@ -245,7 +246,6 @@ textarea{resize:vertical;min-height:84px;line-height:1.75}
 .tool[data-s1="1"]::after{content:"本回合用";font-size:11px;font-weight:650;
   color:var(--violet);align-self:center;flex:none;white-space:nowrap}
 
-
 :focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
 .fde-guide{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:18px 0;padding:14px 16px;border:1px solid var(--border);border-left:4px solid var(--cyan);background:var(--surf);border-radius:10px;font-size:14px}
 .fde-guide span{flex:1 1 300px;color:var(--muted)}
@@ -446,7 +446,6 @@ a.logo:hover b{text-decoration:underline}
     <button type="button" id="fde-read">读客户档案</button>
     <button type="button" id="fde-resume">继续填写</button>
   </div>
-
 
   <div class="grid g13" style="margin-top:26px">
     <div class="card">
@@ -1040,7 +1039,7 @@ a.logo:hover b{text-decoration:underline}
   </div>
 </section>
 
-<div class="footnote">学员工作台 · 草稿保存在当前浏览器。正式提交时请导出 JSON 并按讲师要求交卷。 · 资源版本 1.18.30</div>
+<div class="footnote">学员工作台 · 草稿保存在当前浏览器。正式提交时请导出 JSON 并按讲师要求交卷。 · 最后改动 2026-12-21 · 资源版本 1.18.31</div>
 
 <!-- ══════════ ⑥ POC 资料包（学员视角 · 案例 #05 精工机械） ══════════ -->
 <section class="screen">
@@ -1335,9 +1334,6 @@ document.addEventListener('keydown',function(e){ if(e.key==='Escape') closeM(); 
 
 <!-- ───── 状态层 A-δ:本地核心 + 交互层（零外部依赖）───── -->
 
-
-
-
 <script is:inline>(function(){
   const list=document.querySelector('.dlist');
   const tabs=document.querySelectorAll('nav.tabs button');
@@ -1376,7 +1372,7 @@ document.addEventListener('keydown',function(e){ if(e.key==='Escape') closeM(); 
 
 <script is:inline>
 (function () {
-  var files = ['/sim/l7_core.js?v=1.18.30','/sim/l7_rounds.js?v=1.18.30','/sim/l7_student_app.js?v=1.18.30'];
+  var files = ['/sim/l7_core.js?v=1.18.31','/sim/l7_rounds.js?v=1.18.31','/sim/l7_student_app.js?v=1.18.31'];
   var i = 0;
   function next() {
     if (i >= files.length) { return; }

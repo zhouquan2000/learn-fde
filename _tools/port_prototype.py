@@ -92,6 +92,7 @@ def build_page(src_name, out_rel, title, js_files):
     parts.append('  <meta charset="utf-8" />\n')
     parts.append('  <meta name="viewport" content="width=device-width, initial-scale=1" />\n')
     parts.append(f'  <title>{title}</title>\n')
+    parts.append('  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />\n')
     parts.append('  <!-- 主题须在首次绘制前定好,否则深色用户会看到白屏闪一下 -->\n')
     parts.append("  <script is:inline>try{var t=localStorage.getItem('fde.theme');"
                  "if(t==='dark')document.documentElement.dataset.theme='dark';}catch(e){}</script>\n")
