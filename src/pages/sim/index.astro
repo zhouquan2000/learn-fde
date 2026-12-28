@@ -277,7 +277,7 @@ a.logo:hover b{text-decoration:underline}
 </style>
 </head>
 <body>
-<script is:inline>(function(){try{var a=JSON.parse(localStorage.getItem('fde.auth.student')||'null');if(!a||!a.account){location.replace('/login/?next='+encodeURIComponent(location.pathname+location.search));}}catch(e){}})();</script>
+<script is:inline>(function(){try{var a=JSON.parse(localStorage.getItem('fde.auth.student')||'null');if(!a||!a.account){location.replace('/login/?next='+encodeURIComponent(location.pathname+location.search));return;}if(!localStorage.getItem('fde.myTeam')&&a.team)localStorage.setItem('fde.myTeam',a.team);}catch(e){}})();</script>
 
 
 <header><div class="wrap hbar">
