@@ -192,6 +192,8 @@ a.logo:hover b{text-decoration:underline}
 </style>
 </head>
 <body>
+<script is:inline>(function(){try{var a=JSON.parse(localStorage.getItem('fde.auth.instructor')||'null');if(!a||!a.account){location.replace('/admin/?next='+encodeURIComponent(location.pathname));}}catch(e){}})();</script>
+
 <div class="page">
 
 <header>
@@ -202,6 +204,7 @@ a.logo:hover b{text-decoration:underline}
   <div class="spacer"></div>
   <span class="hbadge mono" id="clock" data-fde-clock-chip>—</span>
   <button class="tgl" id="themeBtn">🌗 浅色 / 深色</button>
+  <button class="tgl" id="acctBtn">⚙ 账号设置</button>
 </header>
 
 <div class="roles">
@@ -566,7 +569,7 @@ a.logo:hover b{text-decoration:underline}
   </div>
 </section>
 
-<div class="footnote">讲师工作台 · 切换设备前请先保存提交包和评分记录。重置开班会清除本机课堂数据。 · 最后改动 2026-12-21 · 资源版本 1.18.31</div>
+<div class="footnote">讲师工作台 · 切换设备前请先保存提交包和评分记录。重置开班会清除本机课堂数据。 · 最后改动 2026-12-28 · 资源版本 1.18.32</div>
 
 </div>
 
@@ -610,11 +613,12 @@ a.logo:hover b{text-decoration:underline}
 <!-- ───── 状态层 A-δ:本地核心 + 交互层（零外部依赖）───── -->
 
 
+
 <!-- ⚠️ 讲师端专用：含 C₀/P_opt 与逐项金额，学员端**不得**加载（见 l7_pool.js 头注） -->
 
 <script is:inline>
 (function () {
-  var files = ['/sim/l7_core.js?v=1.18.31','/sim/l7_rounds.js?v=1.18.31','/sim/l7_pool.js?v=1.18.31','/sim/l7_instructor_app.js?v=1.18.31'];
+  var files = ['/sim/l7_auth.js?v=1.18.32','/sim/l7_core.js?v=1.18.32','/sim/l7_rounds.js?v=1.18.32','/sim/l7_pool.js?v=1.18.32','/sim/l7_instructor_app.js?v=1.18.32'];
   var i = 0;
   function next() {
     if (i >= files.length) { return; }

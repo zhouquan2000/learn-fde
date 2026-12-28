@@ -192,7 +192,7 @@
           var _del = [];
           for (var _i = 0; _i < localStorage.length; _i++) {
             var _k = localStorage.key(_i);
-            if (_k && _k.indexOf('fde.') === 0 && _k !== 'fde.theme') { _del.push(_k); }
+            if (_k && _k.indexOf('fde.') === 0 && _k !== 'fde.theme' && _k.indexOf('fde.auth.') !== 0) { _del.push(_k); }
           }
           _del.forEach(function (k) { localStorage.removeItem(k); });
         } catch (e) {}
@@ -1326,12 +1326,116 @@
       + '（越界是最值钱的课堂素材 —— 现场追一次「你凭什么这么说」，比讲十分钟管用）'));
   }
 
+
+  /* ══════════════════ 讲师账号设置（添加 / 改密 / 退出登录）══════════════════
+     对应 2026-12-28 需求：讲师入口登录后，能像 Windows「设置」那样管理讲师账号。
+     账号存 localStorage（fde.auth.instructors，SHA-256 加盐），见 l7_auth.js 文件头。 */
+  function initAcct() {
+    var btn = document.getElementById('acctBtn');
+    if (!btn || !window.FDEAuth) return;
+    var A = window.FDEAuth;
+
+    function esc(x) { return String(x).replace(/[&<>"']/g, function (c) { return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
+
+    var mask = document.createElement('div');
+    mask.id = 'fde-acct-mask';
+    mask.style.cssText = 'position:fixed;inset:0;background:rgba(15,18,30,.5);z-index:9000;display:none;overflow:auto;padding:40px 14px;';
+    mask.innerHTML =
+      '<div role="dialog" aria-modal="true" aria-label="讲师账号设置" style="max-width:600px;margin:0 auto;background:var(--surf);color:var(--ink);border:1px solid var(--border);border-radius:14px;padding:22px 24px;box-shadow:0 12px 40px rgba(0,0,0,.28);">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">' +
+          '<h3 style="margin:0;font-size:17px;">⚙ 讲师账号设置</h3>' +
+          '<button type="button" id="acctClose" class="tgl">✕ 关闭</button>' +
+        '</div>' +
+        '<p style="margin:10px 0 0;font-size:13px;color:var(--muted);">当前登录：<b id="acctWho"></b></p>' +
+        '<h4 style="margin:18px 0 6px;font-size:13px;color:var(--muted);">已有讲师账号</h4>' +
+        '<div id="acctList" style="font-size:13px;line-height:1.9;"></div>' +
+        '<h4 style="margin:18px 0 6px;font-size:13px;color:var(--muted);">添加讲师账号</h4>' +
+        '<div style="display:flex;flex-wrap:wrap;gap:8px;">' +
+          '<input id="acctNewName" placeholder="邮箱 或 字母+数字账号" style="flex:1;min-width:190px;font:inherit;font-size:14px;padding:7px 10px;border-radius:8px;border:1px solid var(--border);background:var(--surf2);color:var(--ink);">' +
+          '<input id="acctNewPw" type="password" placeholder="密码（≥6 位）" style="width:150px;font:inherit;font-size:14px;padding:7px 10px;border-radius:8px;border:1px solid var(--border);background:var(--surf2);color:var(--ink);">' +
+          '<input id="acctNewPw2" type="password" placeholder="再输一遍" style="width:110px;font:inherit;font-size:14px;padding:7px 10px;border-radius:8px;border:1px solid var(--border);background:var(--surf2);color:var(--ink);">' +
+          '<button type="button" id="acctAddBtn" class="tgl">添加</button>' +
+        '</div>' +
+        '<h4 style="margin:18px 0 6px;font-size:13px;color:var(--muted);">修改密码</h4>' +
+        '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">' +
+          '<select id="acctSel" style="font:inherit;font-size:14px;padding:7px 10px;border-radius:8px;border:1px solid var(--border);background:var(--surf2);color:var(--ink);"></select>' +
+          '<input id="acctSetPw" type="password" placeholder="新密码（≥6 位）" style="width:150px;font:inherit;font-size:14px;padding:7px 10px;border-radius:8px;border:1px solid var(--border);background:var(--surf2);color:var(--ink);">' +
+          '<input id="acctSetPw2" type="password" placeholder="再输一遍" style="width:110px;font:inherit;font-size:14px;padding:7px 10px;border-radius:8px;border:1px solid var(--border);background:var(--surf2);color:var(--ink);">' +
+          '<button type="button" id="acctSetBtn" class="tgl">保存新密码</button>' +
+        '</div>' +
+        '<div id="acctMsg" role="status" style="margin-top:12px;font-size:13px;min-height:1.4em;"></div>' +
+        '<div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border2);display:flex;justify-content:space-between;align-items:center;gap:10px;">' +
+          '<span style="font-size:12px;color:var(--faint);">账号只存在本机浏览器；换设备需重新添加。</span>' +
+          '<button type="button" id="acctLogout" class="tgl">退出登录</button>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(mask);
+
+    function say(ok, text) {
+      var m = document.getElementById('acctMsg');
+      m.textContent = text;
+      m.style.color = ok ? 'var(--ok)' : 'var(--bad)';
+    }
+    function refresh() {
+      var cur = A.currentInstructor();
+      document.getElementById('acctWho').textContent = cur ? cur.account : '（未登录）';
+      var list = A.listInstructors();
+      document.getElementById('acctList').innerHTML = list.map(function (x) {
+        return '<div>' + esc(x.account) + (x.seed ? ' <span style="font-size:11px;color:var(--faint);">初始账号</span>' : '') + '</div>';
+      }).join('') || '<div style="color:var(--faint);">（暂无）</div>';
+      var sel = document.getElementById('acctSel');
+      sel.innerHTML = list.map(function (x) { return '<option value="' + esc(x.account) + '">' + esc(x.account) + '</option>'; }).join('');
+      if (cur) sel.value = cur.account;
+    }
+
+    btn.onclick = function () { mask.style.display = 'block'; say(true, ''); refresh(); };
+    document.getElementById('acctClose').onclick = function () { mask.style.display = 'none'; };
+    mask.addEventListener('click', function (e) { if (e.target === mask) mask.style.display = 'none'; });
+
+    document.getElementById('acctAddBtn').onclick = function () {
+      var n = (document.getElementById('acctNewName').value || '').trim();
+      var p1 = document.getElementById('acctNewPw').value || '';
+      var p2 = document.getElementById('acctNewPw2').value || '';
+      if (p1 !== p2) { say(false, '⚠️ 两次输入的密码不一致。'); return; }
+      A.addInstructor(n, p1).then(function (r) {
+        if (r.ok) {
+          say(true, '✅ 已添加讲师账号：' + n);
+          document.getElementById('acctNewName').value = '';
+          document.getElementById('acctNewPw').value = '';
+          document.getElementById('acctNewPw2').value = '';
+          refresh();
+        } else { say(false, '⚠️ ' + r.err); }
+      });
+    };
+
+    document.getElementById('acctSetBtn').onclick = function () {
+      var who = document.getElementById('acctSel').value;
+      var p1 = document.getElementById('acctSetPw').value || '';
+      var p2 = document.getElementById('acctSetPw2').value || '';
+      if (!who) { say(false, '⚠️ 没有可改密的账号。'); return; }
+      if (p1 !== p2) { say(false, '⚠️ 两次输入的密码不一致。'); return; }
+      A.setInstructorPassword(who, p1).then(function (r) {
+        if (r.ok) {
+          say(true, '✅ 已改密：' + who);
+          document.getElementById('acctSetPw').value = '';
+          document.getElementById('acctSetPw2').value = '';
+        } else { say(false, '⚠️ ' + r.err); }
+      });
+    };
+
+    document.getElementById('acctLogout').onclick = function () {
+      A.logoutInstructor();
+      location.href = '/admin/';
+    };
+  }
+
   /* ─────────── 启动 ─────────── */
   function boot() {
     if (!P6 && !P7) { console.warn('[fde] 未找到 #p6 / #p7'); return; }
     syncChrome();
     startClock();          /* 时钟同源于 published_at + 时限(C112) */
     buildP6(); renderTeams(); renderPool(); buildP7(); buildP8();
+    initAcct();
     console.log('[fde] 讲师端交互层已加载 · core v' + F.VERSION);
   }
   if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', boot); }

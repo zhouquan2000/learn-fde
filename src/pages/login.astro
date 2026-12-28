@@ -2,171 +2,131 @@
 import Shell from '../layouts/Shell.astro';
 
 /**
- * 进入系统 —— 身份分流页
+ * 学员登录（2026-12-28 改版）
  *
- * ⚠️ 诚实边界（必须写在页面上，也必须写在代码注释里）：
- *   这是一个**纯静态站**（Cloudflare Pages，源码在 public 仓库）。
- *   本页的账号口令**明文写在页面 JS 里**，任何人都能查看源码看到。
- *   ⇒ 它**只做「把两个身份分流到正确的端」，不构成任何访问控制**。
- *   直接访问 /sim/ 或 /sim/console/ 同样能进（见下方「为什么不做硬门禁」）。
+ * 三项输入：组编号（T01–T10）/ 账户名称（11 位手机号 或 字母+数字组合）/ 密码。
+ * 校验走 /sim/l7_auth.js（localStorage 账号表，SHA-256 加盐）。
+ *   · 首次用某个账号登录 = 在本机登记该账号（之后必须同一密码）
+ *   · 登录成功：写 fde.auth.student + fde.myTeam = 所选组号 → 跳 /sim/
  *
- * 身份存 **sessionStorage**（不是 localStorage）：
- *   · localStorage 必须两端共享 —— 那是「讲师开班 → 学员读到」能跑通的前提
- *   · sessionStorage **每个标签页独立** ⇒ 一个标签当 admin、另一个当 student1，互不干扰
+ * ⚠️ 诚实边界：纯静态站、无服务器 ⇒ 这层门禁只是「临时分流」，不是安全边界
+ *    （看源码 / 清 localStorage 都能绕过）。详见 l7_auth.js 文件头。
  */
 ---
 
-<Shell title="进入系统 · LearnFDE 模拟商战">
+<Shell title="学员登录 · LearnFDE 模拟商战">
   <section class="ent">
     <div class="wrap">
-      <div class="eyebrow mono">FDE SIMULATION · 进入系统</div>
-      <h1>进入系统</h1>
-      <p class="lede">
-        本班不使用个人账号 —— <b>组号即身份</b>。这里只是把「讲师」与「学员」两个身份
-        分流到对应的端，省得手输网址。
-      </p>
+      <div class="eyebrow mono">FDE SIMULATION · 学员登录</div>
+      <h1>学员登录</h1>
+      <p class="lede">选好你的组编号，用账号和密码进入学员工作台。</p>
 
-      <form class="card" id="entForm" autocomplete="off">
+      <form class="card" id="loginForm" autocomplete="off" novalidate>
         <div class="row">
-          <label class="lb" for="acc">账号</label>
-          <input id="acc" class="inp" type="text" placeholder="admin / echo1 / student1" autocomplete="off" />
+          <label class="lb" for="team">组编号</label>
+          <select id="team" class="inp"></select>
         </div>
         <div class="row">
-          <label class="lb" for="psw">口令</label>
-          <input id="psw" class="inp" type="password" placeholder="口令" autocomplete="off" />
+          <label class="lb" for="acc">账户名称</label>
+          <input id="acc" class="inp" type="text" placeholder="11 位手机号，或字母+数字组合（如 echo01）"
+                 autocomplete="username" inputmode="text" />
+        </div>
+        <div class="row">
+          <label class="lb" for="psw">密码</label>
+          <input id="psw" class="inp" type="password" placeholder="至少 6 位" autocomplete="current-password" />
         </div>
         <div class="err" id="err" hidden></div>
-        <button class="btn primary wide" type="submit">进入 →</button>
-        <button class="btn wide ghost" type="button" id="quick">🎓 以学员身份进入（免口令）</button>
+        <button class="btn primary wide" type="submit">登录并进入学员工作台 →</button>
       </form>
 
       <p class="note tight">
-        <b>学员身份不需要口令</b> —— 账号填 <span class="mono">echo1</span>，口令留空，<b>直接回车</b>即可；
-        或点上面那个黄色按钮。
-        <br />
-        <b>⚠️ 但「echo1」不是你在系统里的身份。</b>本课不使用个人账号 ——
-        <b>学员在系统里的身份是组号（T01、T02…）</b>，由讲师发的组卡给出。
-        进学员端后仍然要点顶部「设置组号」填上它；<span class="mono">echo1</span> 只是进门的标签。
+        首次用某个账号登录会<b>在本机登记</b>该账号（之后要用同一密码）；
+        账号只保存在本机浏览器，换设备需重新登记。<br />
+        组编号见讲师发的组卡（T01–T10）；登录后会自动设为你的组。
       </p>
 
-      <details class="demo">
-        <summary>本页三个演示账号（点开）</summary>
-        <table class="tbl">
-          <thead><tr><th>账号</th><th>口令</th><th>进入</th></tr></thead>
-          <tbody>
-            <tr><td class="mono">echo1</td><td><b>（免口令 · 直接回车）</b></td><td>学员端（填交付物 / 看评分看板）</td></tr>
-            <tr><td class="mono">student1</td><td class="mono">students</td><td>学员端（同上，带口令版本）</td></tr>
-            <tr><td class="mono">admin</td><td class="mono">admin2026</td><td>讲师端（开班 / 判分 / 质询）</td></tr>
-          </tbody>
-        </table>
-        <p class="note">
-          <b>⚠️ 演示用途，不是密钥。</b>本站是纯静态站，上面两行口令就写在页面源码里 ——
-          任何人查看源码都能看到。真实开班时请勿把本页当作访问控制；
-          它唯一的职责是「分流入口」。学员端的组身份仍然靠讲师发的<b>组卡</b>。
-        </p>
-      </details>
-
-      <details class="demo">
-        <summary>为什么不做硬门禁？（点开）</summary>
-        <p class="note">
-          要做成「没登录就跳回本页」，就得在每个页面开头检查登录态。
-          而你要<b>同时</b>演学员与讲师 ⇒ 需要开两个标签页 ⇒ 新标签页没有登录态，
-          会被<b>立刻弹回本页</b>，每开一个标签都要重新登一次。
-          所以本页<b>只分流、不拦截</b>：直接访问 <span class="mono">/sim/</span> 或
-          <span class="mono">/sim/console/</span> 依然能进。
-        </p>
-        <p class="note">
-          另一个必须说清的点：两端<b>共享同一个 <span class="mono">localStorage</span></b> ——
-          这正是「讲师开班 → 学员端立刻读到」能成立的原因。
-          所以身份<b>不能</b>存 <span class="mono">localStorage</span>（存了就会互相覆盖），
-          本页存的是 <span class="mono">sessionStorage</span>（<b>每个标签页独立</b>）。
-        </p>
-      </details>
+      <div class="card" id="logged" hidden style="margin-top:16px">
+        <p style="margin:0 0 10px">你已登录：<b id="who"></b>（组 <b id="whoTeam"></b>）</p>
+        <a class="btn primary" href="/sim/">进入学员工作台 →</a>
+        <button class="btn ghost" type="button" id="logoutBtn" style="margin-left:8px">退出登录</button>
+      </div>
     </div>
   </section>
 
+  <script is:inline src="/sim/l7_auth.js"></script>
   <script is:inline>
-    /* ⚠️ 明文口令 —— 见文件头注释：本页不构成访问控制，只做入口分流。
-       `psw: ''` = **免口令账号**（回车即进）；非空则须逐字匹配。 */
-    var FDE_ACCOUNTS = [
-      { id: 'echo1',    psw: '',          role: 'student',    to: '/sim/' },
-      { id: 'student1', psw: 'students',  role: 'student',    to: '/sim/' },
-      { id: 'admin',    psw: 'admin2026', role: 'instructor', to: '/sim/console/' }
-    ];
-    var SESSION_KEY = 'fde.session';
-
-    /* 只按账号判：`psw: ''` 的账号**免口令**（口令栏填什么都放行）；
-       其余账号要求口令逐字相等。 */
-    function pickAccount(id, psw) {
-      for (var i = 0; i < FDE_ACCOUNTS.length; i++) {
-        var a = FDE_ACCOUNTS[i];
-        if (a.id !== id) continue;
-        if (a.psw === '' || a.psw === psw) return a;
-      }
-      return null;
-    }
-
     (function () {
-      var form = document.getElementById('entForm');
-      var acc = document.getElementById('acc');
-      var psw = document.getElementById('psw');
+      var A = window.FDEAuth;
+      if (!A) { return; }
+
+      var form = document.getElementById('loginForm');
+      var teamSel = document.getElementById('team');
+      var accIn = document.getElementById('acc');
+      var pswIn = document.getElementById('psw');
       var err = document.getElementById('err');
-      var quick = document.getElementById('quick');
+
+      /* 组编号下拉：固定 T01–T10（与讲师端组卡一致） */
+      (function fillTeams() {
+        var cur = '';
+        try { cur = localStorage.getItem('fde.myTeam') || ''; } catch (e) {}
+        var opts = '';
+        for (var i = 1; i <= 10; i++) {
+          var id = 'T' + ('0' + i).slice(-2);
+          opts += '<option value="' + id + '"' + (id === cur ? ' selected' : '') + '>' + id + '</option>';
+        }
+        teamSel.innerHTML = opts;
+      })();
 
       function fail(msg) {
         err.textContent = '⚠️ ' + msg;
         err.hidden = false;
       }
 
-      function enter(hit) {
-        try {
-          sessionStorage.setItem(SESSION_KEY, JSON.stringify({
-            id: hit.id, role: hit.role, at: new Date().toISOString()
-          }));
-        } catch (e2) { /* 存不下也照样让他进 —— 身份只是提示，不是权限 */ }
-        location.href = hit.to;
-      }
-
-      /* 一键以学员身份进入（免口令）—— 走同一个 pickAccount，不另开一条判据 */
-      if (quick) {
-        quick.addEventListener('click', function () {
-          var hit = pickAccount('echo1', '');
-          if (!hit) { fail('免口令账号 echo1 不存在（配置被改了？）。'); return; }
-          enter(hit);
-        });
+      function nextUrl() {
+        var p = '';
+        try { p = new URLSearchParams(location.search).get('next') || ''; } catch (e) {}
+        return (p && p.indexOf('/sim') === 0) ? p : '/sim/';
       }
 
       form.addEventListener('submit', function (e) {
         e.preventDefault();
         err.hidden = true;
-        var a = (acc.value || '').trim();
-        var p = psw.value || '';
-        if (!a) { fail('请填账号。（学员身份可留空口令，直接回车进入。）'); return; }
+        var team = teamSel.value;
+        var acc = (accIn.value || '').trim();
+        var psw = pswIn.value || '';
 
-        var hit = pickAccount(a, p);
-        if (!hit) {
-          /* 区分两种失败，避免让人误以为"口令错了"其实是账号不存在 */
-          var known = false;
-          for (var i = 0; i < FDE_ACCOUNTS.length; i++) if (FDE_ACCOUNTS[i].id === a) { known = true; break; }
-          fail(known ? '口令不对。' : '没有这个账号。');
-          if (known) { psw.value = ''; psw.focus(); }
-          return;
-        }
-        enter(hit);
+        var e0 = A.checkStudentAccount(acc) || A.checkPassword(psw);
+        if (e0) { fail(e0); return; }
+        if (!team) { fail('请选择组编号。'); return; }
+
+        A.verifyStudent(acc, team, psw).then(function (r) {
+          if (!r.ok) {
+            fail(r.err || '登录失败。');
+            if (r.err === '密码不对。') { pswIn.value = ''; pswIn.focus(); }
+            return;
+          }
+          A.loginStudent(acc, team);
+          if (r.created) {
+            err.textContent = '✅ 首次登录：已在本机登记账号 ' + acc + '，正在进入…';
+            err.hidden = false;
+            setTimeout(function () { location.href = nextUrl(); }, 500);
+          } else {
+            location.href = nextUrl();
+          }
+        });
       });
 
-      /* 已在本标签页登过：直接把账号填好（口令不填，避免"看起来已登录"的错觉） */
-      try {
-        var s = sessionStorage.getItem(SESSION_KEY);
-        if (s) {
-          var o = JSON.parse(s);
-          if (o && o.id) {
-            acc.value = o.id;
-            err.textContent = 'ℹ️ 本标签页上次进入的是「' + o.id + '」。要换身份请重新输入口令。';
-            err.hidden = false;
-          }
-        }
-      } catch (e3) {}
+      /* 已登录状态：给继续进入 / 退出登录 */
+      var cur = A.currentStudent();
+      if (cur && cur.account) {
+        document.getElementById('logged').hidden = false;
+        document.getElementById('who').textContent = cur.account;
+        document.getElementById('whoTeam').textContent = cur.team || '—';
+        document.getElementById('logoutBtn').onclick = function () {
+          A.logoutStudent();
+          location.reload();
+        };
+      }
     })();
   </script>
 
@@ -178,8 +138,8 @@ import Shell from '../layouts/Shell.astro';
     .card{max-width:460px;background:var(--surf);border:1px solid var(--border);
       border-radius:14px;padding:22px 22px 20px;box-shadow:var(--shadow)}
     .row{display:flex;align-items:center;gap:12px;margin-bottom:12px}
-    .lb{width:48px;flex:none;font-size:13.5px;color:var(--muted)}
-    .inp{flex:1;font:inherit;font-size:15px;padding:9px 12px;border-radius:8px;
+    .lb{width:64px;flex:none;font-size:13.5px;color:var(--muted)}
+    .inp{flex:1;min-width:0;font:inherit;font-size:15px;padding:9px 12px;border-radius:8px;
       border:1px solid var(--border);background:var(--surf2);color:var(--ink)}
     .inp:focus{outline:2px solid var(--cyan);outline-offset:1px}
     .btn{font:inherit;font-size:15px;padding:10px 18px;border-radius:8px;cursor:pointer;
@@ -191,12 +151,5 @@ import Shell from '../layouts/Shell.astro';
     .note.tight{margin-top:12px;font-size:12.5px;line-height:1.85;max-width:460px}
     .err{margin:4px 0 10px;padding:9px 12px;border-radius:8px;font-size:13.5px;
       background:var(--warn-t);border:1px solid var(--border);color:var(--warn)}
-    .demo{max-width:660px;margin-top:22px;border:1px solid var(--border);border-radius:10px;
-      background:var(--surf);padding:12px 16px}
-    .demo summary{cursor:pointer;font-size:14px;color:var(--muted)}
-    .tbl{width:100%;border-collapse:collapse;margin:12px 0 6px;font-size:13.5px}
-    .tbl th,.tbl td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--border2)}
-    .tbl th{color:var(--faint);font-weight:600;font-size:12.5px}
-    .note{margin-top:10px;font-size:13px;color:var(--muted);line-height:1.8}
   </style>
 </Shell>

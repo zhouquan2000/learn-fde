@@ -1,0 +1,128 @@
+---
+import Shell from '../layouts/Shell.astro';
+
+/**
+ * 讲师登录（2026-12-28）
+ *
+ * 入口：/admin（公开首页没有指向这里的链接）。
+ * 登录成功后写 fde.auth.instructor → 跳 /sim/console/。
+ * 初始讲师账号由 /sim/l7_auth.js 的 ensureSeed() 写入（zhouquan2000@gmail.com / 12345678）。
+ * 登录后，控制台右上角「⚙ 账号设置」可以添加讲师账号、改密码、退出登录。
+ *
+ * ⚠️ 纯静态站的前端门禁：只做身份分流，不构成安全边界。详见 l7_auth.js 文件头。
+ */
+---
+
+<Shell title="讲师登录 · LearnFDE 模拟商战">
+  <section class="ent">
+    <div class="wrap">
+      <div class="eyebrow mono">FDE SIMULATION · 讲师登录</div>
+      <h1>讲师登录</h1>
+      <p class="lede">用讲师账号登录，进入开班与判分控制台。</p>
+
+      <form class="card" id="loginForm" autocomplete="off" novalidate>
+        <div class="row">
+          <label class="lb" for="acc">账号</label>
+          <input id="acc" class="inp" type="text" placeholder="讲师账号（邮箱 或 字母+数字）"
+                 autocomplete="username" inputmode="email" />
+        </div>
+        <div class="row">
+          <label class="lb" for="psw">密码</label>
+          <input id="psw" class="inp" type="password" placeholder="密码" autocomplete="current-password" />
+        </div>
+        <div class="err" id="err" hidden></div>
+        <button class="btn primary wide" type="submit">登录并进入讲师控制台 →</button>
+      </form>
+
+      <p class="note tight">
+        登录后可在控制台右上角「⚙ 账号设置」里添加其他讲师账号、修改密码或退出登录。<br />
+        讲师账号保存在本机浏览器（无服务器）；换设备需重新添加。
+      </p>
+
+      <div class="card" id="logged" hidden style="margin-top:16px">
+        <p style="margin:0 0 10px">你已登录讲师：<b id="who"></b></p>
+        <a class="btn primary" href="/sim/console/">进入讲师控制台 →</a>
+        <button class="btn ghost" type="button" id="logoutBtn" style="margin-left:8px">退出登录</button>
+      </div>
+    </div>
+  </section>
+
+  <script is:inline src="/sim/l7_auth.js"></script>
+  <script is:inline>
+    (function () {
+      var A = window.FDEAuth;
+      if (!A) { return; }
+
+      var form = document.getElementById('loginForm');
+      var accIn = document.getElementById('acc');
+      var pswIn = document.getElementById('psw');
+      var err = document.getElementById('err');
+
+      function fail(msg) {
+        err.textContent = '⚠️ ' + msg;
+        err.hidden = false;
+      }
+
+      function nextUrl() {
+        var p = '';
+        try { p = new URLSearchParams(location.search).get('next') || ''; } catch (e) {}
+        return (p && p.indexOf('/sim/console') === 0) ? p : '/sim/console/';
+      }
+
+      /* 把初始讲师账号写进本机（只写一次；删掉后不会再补） */
+      if (A.ensureSeed) { A.ensureSeed(); }
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        err.hidden = true;
+        var acc = (accIn.value || '').trim();
+        var psw = pswIn.value || '';
+        if (!acc) { fail('请填写讲师账号。'); return; }
+        if (!psw) { fail('请填写密码。'); return; }
+
+        A.verifyInstructor(acc, psw).then(function (r) {
+          if (!r.ok) {
+            fail(r.err || '登录失败。');
+            if (r.err === '密码不对。') { pswIn.value = ''; pswIn.focus(); }
+            return;
+          }
+          A.loginInstructor(acc);
+          location.href = nextUrl();
+        });
+      });
+
+      var cur = A.currentInstructor();
+      if (cur && cur.account) {
+        document.getElementById('logged').hidden = false;
+        document.getElementById('who').textContent = cur.account;
+        document.getElementById('logoutBtn').onclick = function () {
+          A.logoutInstructor();
+          location.reload();
+        };
+      }
+    })();
+  </script>
+
+  <style>
+    .ent{padding:56px 0 8px;min-height:60vh}
+    .eyebrow{font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--cyan);margin-bottom:14px}
+    h1{font-size:36px;letter-spacing:-1px;line-height:1.2;margin-bottom:14px}
+    .lede{color:var(--muted);max-width:660px;margin-bottom:28px}
+    .card{max-width:460px;background:var(--surf);border:1px solid var(--border);
+      border-radius:14px;padding:22px 22px 20px;box-shadow:var(--shadow)}
+    .row{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+    .lb{width:52px;flex:none;font-size:13.5px;color:var(--muted)}
+    .inp{flex:1;min-width:0;font:inherit;font-size:15px;padding:9px 12px;border-radius:8px;
+      border:1px solid var(--border);background:var(--surf2);color:var(--ink)}
+    .inp:focus{outline:2px solid var(--cyan);outline-offset:1px}
+    .btn{font:inherit;font-size:15px;padding:10px 18px;border-radius:8px;cursor:pointer;
+      border:1px solid var(--border);background:var(--surf2);color:var(--ink);text-decoration:none;
+      display:inline-block;transition:.15s}
+    .btn.primary{background:var(--grad);color:#fff;border-color:transparent;font-weight:600}
+    .btn.ghost{background:transparent;border-style:dashed;color:var(--violet);font-weight:600}
+    .btn.wide{width:100%;margin-top:6px;text-align:center}
+    .note.tight{margin-top:12px;font-size:12.5px;line-height:1.85;max-width:460px}
+    .err{margin:4px 0 10px;padding:9px 12px;border-radius:8px;font-size:13.5px;
+      background:var(--warn-t);border:1px solid var(--border);color:var(--warn)}
+  </style>
+</Shell>

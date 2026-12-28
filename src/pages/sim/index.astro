@@ -277,6 +277,9 @@ a.logo:hover b{text-decoration:underline}
 </style>
 </head>
 <body>
+<script is:inline>(function(){try{var a=JSON.parse(localStorage.getItem('fde.auth.student')||'null');if(!a||!a.account){location.replace('/login/?next='+encodeURIComponent(location.pathname+location.search));}}catch(e){}})();</script>
+
+
 <header><div class="wrap hbar">
   <a class="logo" href="/">Learn<b>FDE</b> <span class="mut" style="font-weight:400">Sim</span></a>
   <span class="chip on" data-fde-round><span class="dot p"></span>回合 S1 · 挑活——筛选用例</span>
@@ -1039,7 +1042,7 @@ a.logo:hover b{text-decoration:underline}
   </div>
 </section>
 
-<div class="footnote">学员工作台 · 草稿保存在当前浏览器。正式提交时请导出 JSON 并按讲师要求交卷。 · 最后改动 2026-12-21 · 资源版本 1.18.31</div>
+<div class="footnote">学员工作台 · 草稿保存在当前浏览器。正式提交时请导出 JSON 并按讲师要求交卷。 · 最后改动 2026-12-28 · 资源版本 1.18.32</div>
 
 <!-- ══════════ ⑥ POC 资料包（学员视角 · 案例 #05 精工机械） ══════════ -->
 <section class="screen">
@@ -1372,7 +1375,7 @@ document.addEventListener('keydown',function(e){ if(e.key==='Escape') closeM(); 
 
 <script is:inline>
 (function () {
-  var files = ['/sim/l7_core.js?v=1.18.31','/sim/l7_rounds.js?v=1.18.31','/sim/l7_student_app.js?v=1.18.31'];
+  var files = ['/sim/l7_auth.js?v=1.18.32','/sim/l7_core.js?v=1.18.32','/sim/l7_rounds.js?v=1.18.32','/sim/l7_student_app.js?v=1.18.32'];
   var i = 0;
   function next() {
     if (i >= files.length) { return; }

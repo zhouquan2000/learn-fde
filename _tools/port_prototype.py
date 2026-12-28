@@ -29,10 +29,10 @@ TARGETS = [
     # (源文件, 输出 .astro, 页面标题, 外部脚本清单, 额外说明)
     ('l7_prototype_v0.4_student.html', 'src/pages/sim/index.astro',
      '学员端 · FDE 模拟商战',
-     ['l7_core.js', 'l7_rounds.js', 'l7_student_app.js']),
+     ['l7_auth.js', 'l7_core.js', 'l7_rounds.js', 'l7_student_app.js']),
     ('l7_prototype_v0.4_instructor.html', 'src/pages/sim/console/index.astro',
      '讲师端 · FDE 模拟商战',
-     ['l7_core.js', 'l7_rounds.js', 'l7_pool.js', 'l7_instructor_app.js']),
+     ['l7_auth.js', 'l7_core.js', 'l7_rounds.js', 'l7_pool.js', 'l7_instructor_app.js']),
 ]
 
 
