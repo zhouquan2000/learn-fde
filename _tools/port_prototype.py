@@ -120,6 +120,12 @@ def build_page(src_name, out_rel, title, js_files):
     # 兜底:若还有未替换的占位(说明脚本数对不上),大声报错而不是静默丢
     if '\x00SCRIPT\x00' in body:
         sys.exit(f'❌ {src_name}: 有 {body.count(chr(0)+"SCRIPT"+chr(0))} 个脚本占位未替换')
+    if out_rel == 'src/pages/sim/console/index.astro':
+        guide = '<div class="fde-guide">'
+        if guide not in body:
+            sys.exit('讲师控制台结构变化，请确认价值证据指南插入点')
+        snippet = (DST / '_tools' / 'evidence.html').read_text(encoding='utf-8')
+        body = body.replace(guide, snippet + '  ' + guide, 1)
     parts.append(body + '\n')
     parts.append('\n')
     # ⚠️ 为什么把三个 `<script src>` 换成显式顺序加载 + 失败大声报错:

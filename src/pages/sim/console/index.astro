@@ -221,6 +221,13 @@ a.logo:hover b{text-decoration:underline}
   <h1 data-fde-h1="&#123;S&#125; · &#123;N&#125; —— 开班与回合发布">S1 · 挑活——筛选用例 —— 开班与回合发布</h1>
   <p class="sub">管住三件事：<b>谁在哪个组</b>、<b>这一回合各组做哪张卡</b>、<b>什么时候收卷</b>。</p>
 
+  <details style="margin:16px 0;padding:14px 18px;background:var(--surf);border:1px solid var(--border);border-radius:12px">
+  <summary style="font-weight:700;cursor:pointer">讲师如何核对价值证据</summary>
+  <p style="margin-top:12px;line-height:1.7"><strong>评分不能靠手填</strong><br />交付物里只有原始计数；Δ、上限、兑现率一律由平台算。价值分从带标识的 EvalRun 产物派生，学员在界面上根本改不了。</p>
+  <p style="margin-top:12px;line-height:1.7"><strong>逐回合换口径</strong><br />R2 用评测的 r；R3 起必须换真实运行的实测 r；R4/R5 沿用 R3 投产评审冻结的值。拿评测数字顶替真跑，S2→S5 的分数会当场塌下来。</p>
+  <p style="margin-top:12px;line-height:1.7"><strong>跨回合参数平台带入</strong><br />案例级基线与开班锁定的「已批准范围」由平台带入，学员不可改 —— 对应 方法论口径「不能事后改分母掩盖差距」。</p>
+  <p style="margin-top:12px;line-height:1.7"><strong>防伪边界如实说</strong><br />提交包指纹可以发现部分内容变动，无法证明原始记录真实。讲师需要核对数据来源，必要时现场复跑。</p>
+</details>
   <div class="fde-guide">
     <span><b>开班顺序</b>　核对分组、案例与回合，保存并发布，再生成组卡。配置保存在本机当前浏览器，其他设备不会自动同步。收卷后到评分工作台导入 JSON 提交包。</span>
     <button type="button" onclick="document.querySelector('[data-p=p8]').click()">甲方质询</button>

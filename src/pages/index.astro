@@ -34,13 +34,6 @@ const STATIONS = [
     check: '代码复用率或模板数量不能单独证明新增业务价值（方法论的复用口径）' },
 ];
 
-const FEATURES = [
-  { t: '评分不能靠手填', d: '交付物里只有原始计数；Δ、上限、兑现率一律由平台算。价值分从带标识的 EvalRun 产物派生，学员在界面上根本改不了。' },
-  { t: '逐回合换口径', d: 'R2 用评测的 r；R3 起必须换真实运行的实测 r；R4/R5 沿用 R3 投产评审冻结的值。拿评测数字顶替真跑，S2→S5 的分数会当场塌下来。' },
-  { t: '跨回合参数平台带入', d: '案例级基线与开班锁定的「已批准范围」由平台带入，学员不可改 —— 对应 方法论口径「不能事后改分母掩盖差距」。' },
-  { t: '防伪边界如实说', d: '提交包指纹可以发现部分内容变动，无法证明原始记录真实。讲师需要核对数据来源，必要时现场复跑。' },
-];
-
 const ROLES = [
   { n: 'Echo', cn: '策略工程师', d: '偏咨询顾问，负责业务价值（增收 / 降本 / 风控 / 提效）与客户 CxO 沟通' },
   { n: 'Delta', cn: '部署工程师', d: '与客户 workshop 共创 PoC/Demo，S2/S3 主责' },
@@ -49,21 +42,17 @@ const ROLES = [
 ---
 
 <Shell title="LearnFDE · FDE 模拟商战训练平台">
+  <span slot="brand" class="platform">模拟商战训练平台</span>
+  <a slot="nav" class="btn primary login" href="/sim/">学员登录入口 →</a>
   <section class="hero">
     <div class="wrap">
       <div class="eyebrow mono">FDE SIMULATION · 《FDE100 AI业务拓展方法论》</div>
-      <h1>客户想上 AI，<br />你会<b>先做哪个试点？</b></h1>
-      <p class="lede">扮演前线部署工程师（FDE），和团队一起挑选用例、验证效果、受控投产，再用实际收益说服客户决定是否扩大部署。</p>
-      <div class="cta">
-        <a class="btn primary" href="/sim/">学员工作台 →</a>
-        <a class="btn" href="/sim/console/">讲师开班与判分</a>
-        <a class="btn" href="/login/">演示账号入口</a>
-      </div>
-      <p class="note">课堂按组号提交。开班配置保存在当前浏览器，其他设备不会自动同步。</p>
+      <h1>亲历 AI 在企业落地的全过程<br /><b>从零起步，向 FDE 精英进阶</b></h1>
+      <p class="journey">选择试点业务单元，用 PoC 验证 AI 的可行性，再受控投产。<br class="wide" />跟踪员工采纳情况，核实业务收益，决定如何扩张与复制。</p>
       <section class="trial" aria-label="五站体验">
-        <div class="eyebrow mono">五站体验　/　模拟案例 · 售后工单分流</div>
-        <h2 tabindex="-1" id="question">未开班也可以练习</h2>
-        <p id="scene">每站做一次决策，查看依据和建议交付物。练习不会写入课堂记录。</p>
+        <div class="eyebrow mono" id="caseName">五站体验　/　模拟案例</div>
+        <h2 tabindex="-1" id="question">好奇？快速体验 FDE 的决策点</h2>
+        <p id="scene">随机抽取一个行业，每站做一道二选一决策题。答完看解析，练习不计入课堂成绩。</p>
         <div id="choices"></div>
         <p role="status" id="feedback"></p>
         <button type="button" class="btn primary" id="next">开始练习 →</button>
@@ -72,24 +61,65 @@ const ROLES = [
   </section>
   <script is:inline>
   (function(){
-    const rounds=[
+    const service=[
       ['筛选用例','客服主管愿意提供历史工单和分流标签。退款审批量更大，但财务尚未授权。你先验证哪项？','自动批准退款','给客服推荐工单去向，由人工确认',1,'分流有可用标签、业务负责人和人工复核路径。把退款审批的授权缺口写进排除理由。','试点决策包'],
       ['诊断共创 PoC','主管希望降低误派率。怎样证明新流程确有改善？','冻结测试集，用相同工单对比现有流程与 AI 建议','只展示置信度最高的一批工单',0,'同一批样本才能比较误派率。记录数据版本、运行编号和失败样本，方便复核。','评测记录'],
       ['受控投产','许可范围内有 1,000 单，其中 800 单进入 AI 路径，720 单正确。客户问全部适用工单中 AI 正确分流占多少？','90%（720 ÷ 800）','72%（720 ÷ 1,000）',1,'90% 只描述进入 AI 路径的工单。对全部适用工单，要保留未进入 AI 路径的 200 单。','生产运行台账'],
       ['采纳与价值兑现','坐席采纳了八成建议。主管问本月到底节省了多少工时。你还需要什么？','比较同口径处理工时，扣除复核和返工成本','用采纳率乘以全部人工工时',0,'采纳后仍需处理工单。要对齐业务量、统计窗口及人工复核时间，才能报告净节省。','价值核算表'],
       ['扩张与复制','第二个客服中心的分类规则不同。下一步如何安排？','沿用首站结果，直接全面推广','先映射当地分类，小批验证并设定停止条件',1,'可以复用流程和评测工具。新站仍要验证本地效果、接入成本和回退条件。','复制决策书']
     ];
+    const cases=[
+      ['家电服务 · 售后工单分流',service],
+      ['装备制造 · 焊点质量复核',[
+        ['筛选用例','焊装车间想减少漏检。质检员有逐点缺陷记录，产线相机还没接入。先试哪一项？','根据缺陷记录提示要复核的焊点','从班次汇总表推断每个焊点的缺陷',0,'逐点记录能追到工件和焊点。班次统计只能说明整班情况，无法定位具体缺陷。','试点范围表'],
+        ['诊断共创 PoC','同一焊点记录了焊穿和未熔合，目检却写着合格。验收时听谁的？','把目检结果直接作为标准答案','由质检负责人按现行规范复核后再标注',1,'原始记录可能有误。把分歧留档，并用复核后的独立样本检验漏检率。','争议样本清单'],
+        ['受控投产','一线只获准提示异常。班长想让高置信度结果触发自动剔除，怎么做？','只提示并记录人工处置，另行评审设备联动','先在夜班接通剔除开关，白班继续人工处理',0,'夜班同样受许可约束。设备动作改变了风险范围，需要单独评审。','生产许可边界'],
+        ['采纳与价值兑现','每班初检少用 60 分钟，复核多用 35 分钟，返工另多用 10 分钟。相同产量下净省多少？','25 分钟','15 分钟',1,'60 − 35 − 10 = 15 分钟。只看初检会漏掉下游新增工作。','净工时对照表'],
+        ['扩张与复制','二线改用另一套焊点分级。哪些成果适合先带过去？','复用评测脚本，按二线分级重新标注样本','复用一线阈值，只核对二线文件格式',0,'字段相同也可能代表不同严重度。用当地样本验证阈值后再决定扩大范围。','分级映射表']
+      ]],
+      ['连锁零售 · 鲜食补货',[
+        ['筛选用例','门店想少报废鲜食。面包有逐日销量和报废记录，熟食只有采购金额。先试什么？','按采购金额推荐全店订货量','先为面包柜提供次日补货建议',1,'面包柜能同时观察报废和缺货，适合做有对照的小范围试点。','试点指标卡'],
+        ['诊断共创 PoC','节假日销量波动很大，怎样验证次日预测？','按时间留出最近几周，包含节假日','将所有日期打散后抽出一部分测试',0,'实际预测只能看到过去。按时间切分，才能检验模型能否应对未来的节日高峰。','时间切分方案'],
+        ['受控投产','清晨库存接口晚到两小时，系统把空值当零。今天如何订货？','照常生成建议，限制最多翻倍','暂停建议，转回店长原有订货流程',1,'库存未知会放大订货量。先恢复人工流程，待数据完整再恢复建议。','缺数回退记录'],
+        ['采纳与价值兑现','试点每周少报废 900 元，却因缺货少赚毛利 500 元，服务费 100 元。净改善多少？','300 元','800 元',0,'900 − 500 − 100 = 300 元。减少损耗的同时要看丢失的毛利。','门店损益表'],
+        ['扩张与复制','社区店准备复制到车站店，怎样确定是否适用？','按门店面积等比放大订货量','先对照客流高峰与配送频次，再小批试跑',1,'车站店的需求时点、货架周转与补货机会都可能变化。','门店适配清单']
+      ]],
+      ['快递物流 · 延误预警',[
+        ['筛选用例','网点能看到扫描时间，也有专人催件。干线排班由总部控制。先从哪里做？','挑一个网点生成待催件清单','直接调整全网发车班次',0,'网点能够接单并记录催件结果，干线排班还需总部授权。','责任人与范围表'],
+        ['诊断共创 PoC','要在上午十点预测当天延误。历史数据中有最终签收时间，怎么办？','作为输入，帮助模型识别延误','只用于标注结果，输入截到上午十点',1,'签收时间在预测时尚不可见。使用未来信息会让离线成绩虚高。','特征可用时间表'],
+        ['受控投产','值班员每小时只能核查 20 件，系统给出 80 条预警。先怎么运行？','按风险排序推送 20 件，记录未处理队列','同时推送 80 件，以送达消息作为处理完成',0,'通知不等于完成处置。记录队列积压并检查未处理件后果，才能调整容量。','预警处置台账'],
+        ['采纳与价值兑现','试点网点延误率下降 3 个百分点，同期相似网点也下降 2 个百分点。初步估计额外改善多少？','3 个百分点','1 个百分点',1,'扣除同期共同变化后相差 1 个百分点。还要检查两组原有趋势和件量是否可比。','同期对照表'],
+        ['扩张与复制','其他省份扫描事件代码不同，先交付什么？','事件映射与回放测试样本','试点网点的预警阈值和效果截图',0,'先确认各地扫描事件的含义和时区，回放本地轨迹后再校准阈值。','事件映射与回放包']
+      ]],
+      ['酒店管理 · 客房周转',[
+        ['筛选用例','酒店想缩短住客等房时间。前台有退房记录，客房部有清扫队列。先验证什么？','自动向所有客人承诺提前入住','推荐下一间优先清扫的空房',1,'清扫优先级能由领班确认，且能用就绪时间检验。提前入住承诺还依赖房型与查房。','业务流程图'],
+        ['诊断共创 PoC','清扫完毕后还要查房。哪个时间点更能衡量前台何时可交房？','查房通过并更新为可入住的时间','保洁员勾选清扫完毕的时间',0,'顾客能入住才是流程终点。清扫完成和可交房之间还有查房等待。','指标定义表'],
+        ['受控投产','系统把正在维修的房间列入候选。前台应该怎么办？','允许提前派单，等维修人员提醒','暂停该类建议，按维修锁房名单人工核对',1,'锁房状态优先。先排除数据同步问题并复测，再恢复受影响的推荐。','异常处置单'],
+        ['采纳与价值兑现','平均等房时间缩短了，但顾客投诉变多。下一步看什么？','看高峰期长等待占比和查房返工率','只看领班是否采纳了更多排序建议',0,'平均数可能掩盖高峰期的长等待。核对返工和投诉才能判断是否牺牲服务质量。','服务质量对照表'],
+        ['扩张与复制','度假酒店的套房需两人联合清扫。如何复制商务酒店的排班建议？','按房间总数比例增加名额','加入双人协作约束，再用度假酒店班表回放',1,'套房占用两人同时段资源。先验证班表可执行性，再决定推广。','排班约束与验证报告']
+      ]]
+    ];
+    let remaining=[], last=-1, rounds=[];
+    function drawCase(){
+      if(!remaining.length) remaining=cases.map((_,i)=>i);
+      const pool=remaining.filter(i=>i!==last);
+      last=pool[Math.floor(Math.random()*pool.length)];
+      remaining=remaining.filter(i=>i!==last);
+      rounds=cases[last][1];
+      document.getElementById('caseName').textContent='五站体验　/　'+cases[last][0];
+    }
     const byId=id=>document.getElementById(id);
     const next=byId('next'),choices=byId('choices'),title=byId('question');
     let step=-1, review=[];
     next.onclick=()=>{
       if(step===rounds.length){step=-1;review=[];}
+      if(step===-1) drawCase();
       step++;
       choices.replaceChildren();byId('feedback').textContent='';
       if(step===rounds.length){
         title.textContent='五站复盘 · '+(rounds.length-review.length)+' / 5';
         byId('scene').textContent=review.length?'建议回看 '+review.join('、')+'。再试时，先想清楚客户需要什么证据。':'你已完成五次决策。进入课堂后，试着把每次选择的依据写进交付物。';
-        next.textContent='重新练习';
+        next.textContent='换个行业再练 →';
       }else{
         const r=rounds[step];
         title.textContent='S'+(step+1)+' / 5　'+r[0];byId('scene').textContent=r[1];
@@ -114,7 +144,7 @@ const ROLES = [
 
   <section class="band">
     <div class="wrap">
-      <h2>五站任务与交付物</h2>
+      <h2>FDE五站：每一站的任务与交付物</h2>
       <p class="sub">每一站都是一次「交出可运行产物」的检验，交不出就是 0 分（一票否决）。</p>
       <div class="stations">
         {STATIONS.map((s) => (
@@ -134,24 +164,9 @@ const ROLES = [
     </div>
   </section>
 
-  <section class="band alt">
-    <div class="wrap">
-      <h2>讲师如何核对价值证据</h2>
-      <div class="feats">
-        {FEATURES.map((f) => (
-          <div class="ft">
-            <div class="ft-t">{f.t}</div>
-            <p class="ft-d">{f.d}</p>
-          </div>
-        ))}
-      </div>
-    </div>
-  </section>
-
-  <section class="band">
+<section class="band">
     <div class="wrap">
       <h2>角色</h2>
-      <p class="sub">可兼岗，但审批权限不因称谓自动获得。</p>
       <div class="roles">
         {ROLES.map((r) => (
           <div class="rl">
@@ -164,30 +179,6 @@ const ROLES = [
     </div>
   </section>
 
-  <section class="band alt">
-    <div class="wrap">
-      <h2>怎么用</h2>
-      <div class="use">
-        <div class="u">
-          <div class="u-n mono">01</div>
-          <div class="u-t">讲师开班</div>
-          <p>在讲师端设置班次、分组，选定客户案例，然后逐站发布回合。</p>
-          <a class="u-a" href="/sim/console/">讲师端 →</a>
-        </div>
-        <div class="u">
-          <div class="u-n mono">02</div>
-          <div class="u-t">学员按站交付</div>
-          <p>在自己的电脑上跑 Agent、做 Eval，然后在学员端填交付物、登记 EvalRun 产物。</p>
-          <a class="u-a" href="/sim/">学员端 →</a>
-        </div>
-        <div class="u">
-          <div class="u-n mono">03</div>
-          <div class="u-t">导出 / 导入提交包</div>
-          <p>学员导出带指纹的 JSON 提交包，讲师导入判分 —— 零服务器、零账号。</p>
-        </div>
-      </div>
-    </div>
-  </section>
 </Shell>
 
 <style>
@@ -195,17 +186,15 @@ const ROLES = [
   .eyebrow { font-size: 12px; letter-spacing: .14em; color: var(--cyan); margin-bottom: 18px; }
   h1 { font-size: clamp(32px, 5.2vw, 54px); font-weight: 800; letter-spacing: -.025em; line-height: 1.22; }
   h1 b { background: var(--grad); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
-  .lede { margin-top: 22px; max-width: 720px; font-size: 17px; color: var(--muted); }
-  .cta { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 32px; }
   .btn { display: inline-block; padding: 11px 22px; border-radius: 999px; text-decoration: none;
          border: 1px solid var(--border); background: var(--surf); color: var(--ink);
          font-size: 14px; font-weight: 600; transition: .15s; }
   .btn:hover { border-color: var(--cyan); }
   .btn.primary { background: var(--grad); color: #fff; border-color: transparent; }
-  .note { margin-top: 20px; font-size: 12.5px; color: var(--faint); }
+
 
   .band { padding: 56px 0; }
-  .band.alt { background: var(--surf2); }
+
   h2 { font-size: clamp(22px, 3vw, 30px); font-weight: 700; letter-spacing: -.02em; }
   .sub { margin-top: 10px; color: var(--muted); max-width: 760px; }
 
@@ -223,24 +212,11 @@ const ROLES = [
   .st-row .k { flex: 0 0 88px; color: var(--faint); font-size: 12.5px; }
   .st-row .v { flex: 1; color: var(--muted); }
 
-  .feats { margin-top: 28px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%,300px), 1fr)); gap: 16px; }
-  .ft { background: var(--surf); border: 1px solid var(--border2); border-radius: 12px; padding: 20px; }
-  .ft-t { font-weight: 700; font-size: 15px; }
-  .ft-d { margin-top: 8px; font-size: 13.5px; color: var(--muted); }
-
   .roles { margin-top: 28px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%,260px), 1fr)); gap: 16px; }
   .rl { background: var(--surf); border: 1px solid var(--border2); border-radius: 12px; padding: 20px; }
   .rl-n { font-size: 13px; font-weight: 700; color: var(--violet); }
   .rl-c { font-weight: 700; margin-top: 4px; }
   .rl-d { margin-top: 8px; font-size: 13.5px; color: var(--muted); }
-
-  .use { margin-top: 28px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%,260px), 1fr)); gap: 16px; }
-  .u { background: var(--surf); border: 1px solid var(--border2); border-radius: 12px; padding: 20px; }
-  .u-n { font-size: 12px; color: var(--faint); }
-  .u-t { font-weight: 700; margin-top: 4px; }
-  .u p { margin-top: 8px; font-size: 13.5px; color: var(--muted); }
-  .u-a { display: inline-block; margin-top: 12px; font-size: 13px; color: var(--cyan); font-weight: 600; text-decoration: none; }
-  .u-a:hover { text-decoration: underline; }
 
   @media (max-width: 640px) { .st-row { flex-direction: column; gap: 2px; } .st-row .k { flex: none; } }
 
@@ -255,5 +231,28 @@ const ROLES = [
   #choices :global(button:hover:not(:disabled)),#choices :global(button.recommended){border-color:var(--ok);background:var(--ok-t)}
   #choices :global(button:disabled){cursor:default}
   :global([data-theme=dark]) .btn.primary{color:#111119}
-  @media(max-width:560px){:global(.hbar .chip){display:none}.hero{padding-top:26px}.cta{gap:8px}.btn{padding:10px 14px}}
+  :global(.hbar){height:auto;min-height:88px;padding-block:14px;gap:16px}
+  :global(.hbar .logo){font-size:22px}
+  .platform{font-size:clamp(32px,5.2vw,54px);font-weight:800;line-height:1.22;color:#1457ce;letter-spacing:-.025em}
+  :global([data-theme=dark]) .platform{color:#81baff}
+  .login{white-space:nowrap}
+  .journey{margin:20px 0 32px;color:var(--muted);font-size:clamp(16px,1.6vw,19px)}
+  .trial h2{scroll-margin-top:145px}
+  .trial h2:focus:not(:focus-visible){outline:none}
+  @media(max-width:900px){
+    :global(.hbar){flex-wrap:wrap;gap:8px}
+    .platform{order:5;width:100%;font-size:clamp(26px,6vw,40px)}
+    .hero{padding-top:26px}
+    .btn{padding:9px 14px}
+    .wide{display:none}
+  }
+  @media(max-width:560px){
+    :global(.wrap){padding-inline:16px}
+    :global(.hbar .logo){font-size:16px}
+    :global(.hbar button.tog){font-size:11px;padding:6px}
+    .login{font-size:12px;padding:8px 10px}
+    h1{font-size:clamp(21px,6.6vw,32px);line-height:1.45}
+    .trial h2{font-size:19px}
+    .band{padding:28px 0}
+  }
 </style>
