@@ -828,10 +828,9 @@
     document.getElementById('submission-state').textContent = submitState().open ? '提交开放' : '提交未开放';
     document.getElementById('fde-result-team').textContent = me.team;
     document.getElementById('fde-example-team').textContent = '示例组';
-    document.getElementById('prep-tag').textContent = me.team+'-E / D / R / Q（按角色选一个字母）';
     document.getElementById('open-pack').onclick = () => document.querySelectorAll('nav.tabs button')[5].click();
     const checks = [...document.querySelectorAll('[data-prep]')];
-    const key = 'fde.setup.v1.'+me.id;
+    const key = 'fde.setup.windows.v2.'+me.id;
     const done = F.get(key,[]);
     function count() {
       const selected = checks.filter(c=>c.checked).map(c=>c.dataset.prep);

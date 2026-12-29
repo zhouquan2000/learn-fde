@@ -1,64 +1,50 @@
 ---
 const tasks = [
- ['开课前','全员','测试会议、浏览器和办公软件','用腾讯会议或飞书会议试一次共享屏幕。用 Chrome 或 Edge 登录工作台，用 Office 或 WPS 打开表格和文档。'],
- ['第 1 课','小组','建立协作空间','建议在飞书建小组文件夹。四位成员各上传一份文件，确认能打开队友的文件。'],
- ['第 1 课后','全员','准备 Python 和 VS Code','课程推荐 Python 3.13。安装 VS Code 和 Python 扩展，打开解压后的 FDE_lab 文件夹，按下方命令创建 .venv，并在 VS Code 中选它作为解释器。'],
- ['第 1 课后','全员','独立跑通离线练习','运行 check，确认显示 OFFLINE PASS 4/4。打开 out/mock.jsonl，核对 4 条记录的编号和转人工结果。此步无需 API 密钥。'],
- ['第 2 课','全员','安装依赖并复验','按 requirements.txt 安装 jsonschema、openai 和 httpx。运行 verify，确认显示 SCHEMA PASS 4/4 和 READY。只交本次生成的匿名编号报告。'],
- ['第 2 课','小组','验证 DeepSeek API','每组至少一台电脑完成一次调用。由密钥保管人运行 api，确认费用后再输入 YES，看到 API PASS 即通过。请勿在共享屏幕时输入密钥，也不要将密钥发到群里或写进代码。'],
- ['第 2 课','小组','在另一台电脑上复验','由 Delta 演示，IQA 在另一台电脑独立运行并核对结果。Echo 解释输入和业务判断，Reuse Engineer 记录复现步骤。每人都要亲自运行一次。']
-];
-const commands = [
- ['Windows · PowerShell','py -3',String.raw`.\.venv\Scripts\python.exe`],
- ['macOS / Linux','python3','./.venv/bin/python']
+ ['确认上课工具','用 Chrome 或 Edge 打开课程网站，测试会议软件的耳麦和窗口共享。用 Office 或 WPS 打开表格和文档，确认能阅读 PDF。'],
+ ['安装 Python 3.13 和 VS Code','在 Windows 上安装 Python 3.13、VS Code 和 Microsoft Python 扩展。在 VS Code 中打开解压后的 FDE_lab 文件夹。'],
+ ['创建个人练习环境','在 PowerShell 中创建 .venv，选择其中的 Python 解释器。后续五站都使用这个环境。'],
+ ['跑通离线练习','运行 check，确认出现 OFFLINE PASS 4/4。核对 sample.csv 和 out/mock.jsonl 中的四条记录。'],
+ ['安装依赖并验证','按 requirements.txt 安装指定版本。运行 verify，看到 SCHEMA PASS 4/4 和 READY，说明本机环境已就绪。'],
+ ['验证个人 DeepSeek API','使用自己的账号和专用密钥，确认费用后运行 api。看到 API PASS 即通过。密钥只在终端的隐藏提示中输入，不写进文件或报告。'],
+ ['完成本机回退演练','运行 drill，看到 DRILL PASS。打开 out/events.csv，确认服务经历正常、异常、恢复三个阶段。']
 ];
 ---
 <section class="screen">
-  <div class="lbl">Setup Guide · 环境搭建</div>
-  <h1>课前准备与开营两课</h1>
-  <p class="sub">先在自己的电脑跑通离线练习，再和小组验证模型调用。每组准备两台能独立运行项目的电脑，无需独立显卡或本地大模型。</p>
+  <div class="lbl">⓪ 环境搭建</div>
+  <h1>课前准备清单</h1>
+  <p class="sub">请在自己的 Windows 电脑上完成以下准备。无需等待分组，五站练习都使用这套环境。</p>
   <div class="card kit">
-    <div><h2>开营两课 · 学员工具包</h2>
-    <p>下载并解压，打开 FDE_lab 里的 <code>00_从这里开始.html</code>。请在含有 lab.py 的目录打开终端。</p></div>
-    <a class="fde-jump" href="/kit/student.zip" download="FDE_开营两课_学员工具包.zip">下载工具包 ↓</a>
+    <div><h2>学员工具包</h2>
+    <p>下载学员工具包，解压后按照 <code>00_从这里开始.html</code> 里的指引，准备上课需要的环境。</p></div>
+    <a class="fde-jump" href="/kit/student.zip" download="FDE_Windows_学员工具包.zip">下载学员工具包 ↓</a>
   </div>
   <div class="card prep">
-    <div class="kit"><h2>我的准备清单</h2><strong id="prep-progress" aria-live="polite"></strong></div>
-    <p>完成一项勾选一项。进度只保存在本机浏览器，不计入成绩。</p>
-    {tasks.map(([time,who,title,detail],i)=><label>
-      <input type="checkbox" data-prep={i}/><span class="phase">{time} · {who}</span>
-      <span><b>{title}</b><small>{detail}</small></span>
+    <div class="kit"><h2>我的准备进度</h2><strong id="prep-progress" aria-live="polite"></strong></div>
+    <p>每完成一项就勾选一次。进度保存在当前浏览器，不计入成绩。</p>
+    {tasks.map(([title,detail],i)=><label>
+      <input type="checkbox" data-prep={i}/><span><b>{i+1}. {title}</b><small>{detail}</small></span>
     </label>)}
   </div>
   <div class="card prep">
-    <h2>在终端运行</h2>
-    <p>选择电脑系统，逐行执行。按提示输入你的匿名编号 <b id="prep-tag"></b>。如果 Windows 找不到 py，请把第一行的 py -3 换成 python。</p>
-    {commands.map(([os,py,exe])=><details>
-      <summary>{os}</summary>
-      <p>第 1 课后 · 创建环境，检查离线结果</p>
-      <code class="cmd">{py} -m venv .venv<br/>{exe} -X utf8 lab.py check</code>
-      <p>第 2 课 · 安装依赖并验证</p>
-      <code class="cmd">{exe} -m pip install -r requirements.txt<br/>{exe} -X utf8 lab.py verify</code>
-      <p>仅由小组密钥保管人运行以下命令，会产生 API 费用。</p>
-      <code class="cmd">{exe} -X utf8 lab.py api</code>
-    </details>)}
-    <p>精工机械案例的 7 份客户材料请在 <button class="fde-jump" id="open-pack">⑥ POC 资料包</button> 下载，解压到项目的 data 文件夹，与开营练习的 sample.csv 分开保存。</p>
-  </div>
-  <div class="card prep">
-    <h2>后续课程按需准备</h2>
-    <p><b>第 2–3 课</b>　建议全员学习 Git，练习查看改动、提交和恢复版本。技术角色可在第 2 课后选装 WSL 与 Ubuntu，进阶练习可选 Hermes Agent。</p>
-    <p><b>第 3 课后</b>　每组可选配一个飞书机器人，用于团队协作。</p>
-    <p><b>第 7 课前</b>　参加模拟部署进阶练习的同学可选装 Docker。</p>
+    <h2>Windows PowerShell 命令速查</h2>
+    <p>在 VS Code 中打开含有 lab.py 的文件夹，选择「终端 → 新建终端」。第一次操作请对照工具包内的操作指引，逐行运行。</p>
+    <details><summary>创建环境、离线检查和安装依赖</summary>
+      <code class="cmd">python --version<br/>python -m venv .venv<br/>.\.venv\Scripts\python.exe -X utf8 lab.py check<br/>.\.venv\Scripts\python.exe -m pip install -r requirements.txt<br/>.\.venv\Scripts\python.exe -X utf8 lab.py verify</code>
+    </details>
+    <details><summary>个人 API 验证与本机回退演练</summary>
+      <p>先关闭屏幕共享和录屏。第一条命令会在你确认后发起一次付费测试。第二条只在本机运行。</p>
+      <code class="cmd">.\.venv\Scripts\python.exe -X utf8 lab.py api<br/>.\.venv\Scripts\python.exe -X utf8 lab.py drill</code>
+    </details>
+    <p>准备好后，按工具包中的「五站个人练习」逐站复验。到 S2 时，点击 <button class="fde-jump" id="open-pack">⑤ 进入 S2 的资料包</button> 获取精工机械案例材料。</p>
   </div>
 </section>
 <style>
 .kit{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .kit a{background:var(--cyan);color:var(--surf);text-decoration:none}
 .prep{margin-top:18px}.prep p,.kit p,small{font-size:14px;line-height:1.8;color:var(--muted);margin:6px 0 12px}
-label{display:grid;grid-template-columns:20px 155px 1fr;gap:12px;padding:16px 0;border-top:1px solid var(--border);cursor:pointer}
+label{display:grid;grid-template-columns:20px 1fr;gap:12px;padding:16px 0;border-top:1px solid var(--border);cursor:pointer}
 input{width:18px;height:18px;accent-color:var(--cyan);margin-top:3px}
-small{display:block;margin:4px 0 0}.phase,strong{color:var(--cyan);font-weight:600;font-size:14px}
+small{display:block;margin:4px 0 0}strong{color:var(--cyan);font-weight:600;font-size:14px}
 summary{cursor:pointer;font-weight:650;padding:12px 0}details{border-top:1px solid var(--border)}
 code.cmd{display:block;white-space:pre;padding:14px;background:var(--surf2);font:13px/1.85 var(--mono);overflow:auto;border-radius:10px}
-@media(max-width:650px){label{grid-template-columns:20px 1fr;gap:6px 10px}label span:last-child{grid-column:2}}
 </style>

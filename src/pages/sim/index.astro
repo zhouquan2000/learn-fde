@@ -76,6 +76,9 @@ nav.tabs button[aria-selected="true"]{color:#fff;border-color:transparent;backgr
 /* ---------- 通用 ---------- */
 section.screen{display:none;padding:28px 0 90px}
 section.screen[data-on="1"]{display:block}
+#scoreboard{margin-top:20px;scroll-margin-top:20px}
+#scoreboard summary{cursor:pointer;font-weight:650;color:var(--cyan)}
+#scoreboard[open] summary{margin-bottom:18px}
 .lbl{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--cyan);font-weight:650}
 h1{font-size:33px;font-weight:800;letter-spacing:-.5px;margin:9px 0 8px;line-height:1.3}
 h2{font-size:19px;font-weight:700;margin-bottom:14px;letter-spacing:-.2px}
@@ -334,13 +337,12 @@ a.logo:hover b{text-decoration:underline}
 
 <div class="wrap">
 <nav class="tabs" role="tablist">
-  <button role="tab" aria-selected="true"  onclick="go(0,this)">① 本站工作台</button>
-  <button role="tab" aria-selected="false" onclick="go(1,this)">② 客户档案</button>
-  <button role="tab" aria-selected="false" onclick="go(2,this)">③ 交付物表单</button>
-  <button role="tab" aria-selected="false" onclick="go(3,this)">④ 甲方质询预演</button>
-  <button role="tab" aria-selected="false" onclick="go(4,this)">⑤ 评分看板</button>
-  <button role="tab" aria-selected="false" onclick="go(5,this)">⑥ POC 资料包</button>
-  <button role="tab" aria-selected="false" onclick="go(6,this)">⑦ 环境搭建</button>
+  <button role="tab" aria-selected="false" onclick="go(0,this)">⓪ 环境搭建</button>
+  <button role="tab" aria-selected="true" onclick="go(1,this)">① 本站工作台</button>
+  <button role="tab" aria-selected="false" onclick="go(2,this)">② 客户档案</button>
+  <button role="tab" aria-selected="false" onclick="go(3,this)">③ 交付物表单</button>
+  <button role="tab" aria-selected="false" onclick="go(4,this)">④ 甲方质询预演</button>
+  <button role="tab" aria-selected="false" onclick="go(5,this)">⑤ 进入 S2 的资料包</button>
 </nav>
 
 <!-- ══════════ P5 方法论参考抽屉 ══════════ -->
@@ -482,18 +484,19 @@ a.logo:hover b{text-decoration:underline}
 </div>
 
 <!-- ══════════ ① 本站工作台 ══════════ -->
+<SetupGuide />
 <section class="screen" data-on="1">
   <div class="lbl">Station Workspace · 本站工作台</div>
   <h1 data-fde-h1="&#123;S&#125; · &#123;N&#125; —— &#123;D&#125;">S1 · 挑活——筛选用例 —— 试点业务单元切入决策包</h1>
   <p class="sub" data-fde-sub>本站的胜负手是 <b>「说不」的能力</b>：核心不是选中，而是<b>排除</b>。你要从 4 个候选试点业务单元里挑 1 个，并把另外 3 个为什么不选说清楚。</p>
   <div class="fde-guide">
     <span><b>本站的执行顺序</b><br>
-      ① 在<b>本站工作台</b>看清任务目标。② 先读<b>客户档案</b>，了解业务背景、负责人最关心的问题和限制条件。
-      ③ 打开<b>交付物表单</b>，逐项确认要交什么，和组员讨论方案、分工填写，并为每个判断找出依据。<br>
-      ④ 在<b>甲方质询预演</b>中轮流提问和回答，发现证据不足就回到表单补充。
-      ⑤ 对照<b>评分看板</b>检查得分项和提交门槛。⑥ 做验证时，从<b>POC 资料包</b>获取材料。
-      ⑦ 按<b>环境搭建</b>清单检查电脑，和队友复现结果后再提交。</span>
+      首次使用请先到<b>⓪ 环境搭建</b>检查电脑。<br>
+      ① 在<b>本站工作台</b>确认任务目标。② 阅读<b>客户档案</b>，了解业务背景和负责人的顾虑。
+      ③ 打开<b>交付物表单</b>，与组员讨论方案、分工填写，并为每个判断找出依据。<br>
+      ④ 在<b>甲方质询预演</b>中轮流提问和回答，补齐证据后检查提交门槛。准备进入第二站时，打开<b>⑤ 进入 S2 的资料包</b>，领取精工机械的 PoC 材料。</span>
     <button type="button" id="fde-read">读客户档案</button>
+    <button type="button" id="show-score" aria-controls="scoreboard">查看评分看板</button>
     <button type="button" id="fde-resume">继续填写</button>
   </div>
 
@@ -568,6 +571,73 @@ a.logo:hover b{text-decoration:underline}
       </div>
     </div>
   </div>
+  <details id="scoreboard" class="card">
+    <summary>评分看板 · 查看本站成绩与评分示例</summary>
+
+  <h2><span data-fde-h1="&#123;S&#125; 结果 —— "></span><span id="fde-result-team">（未设组号）</span></h2>
+  <div id="published-results"></div>
+  <p class="sub">总成绩 = 门槛系数 × 几何平均 × 稳定系数。</p>
+  <div style="margin:8px 0 0;padding:8px 12px;border-radius:8px;background:#fff7e6;border:1px solid #f3d08a;font-size:12.5px;line-height:1.7"><b>以下为评分示例。</b> 讲师发布后，你们组的实际成绩会显示在本页上方。</div>
+
+  <div class="card" style="margin-top:26px">
+    <div class="score-hero">
+      <div style="text-align:center">
+        <div class="faint" style="margin-bottom:5px">总成绩</div>
+        <div class="bignum">0.5849</div>
+        <div class="mut" style="margin-top:9px">第 <b style="color:var(--ink)">2</b> / 6 组</div>
+      </div>
+      <div class="bars">
+        <div class="bar"><span class="mut">价值分</span><span class="track"><span class="fill" style="width:90%"></span></span><span class="val">0.90</span></div>
+        <div class="bar"><span class="mut">工程分</span><span class="track"><span class="fill bad" style="width:30%"></span></span><span class="val">0.30</span></div>
+        <div class="bar"><span class="mut">判断分</span><span class="track"><span class="fill warn" style="width:60%"></span></span><span class="val">0.60</span></div>
+        <div class="formula">G × C × S = 1.0 × ( 0.90^0.45 × 0.30^0.30 × 0.60^0.25 ) × 1.0 = 0.5849</div>
+        <div class="faint" style="margin-top:8px">阈值着色：&lt;0.5 红 · 0.5–0.8 琥珀 · &gt;0.8 主题色</div>
+      </div>
+    </div>
+    <hr class="sep">
+    <div class="callout c-warn">
+      <span class="ic">⚠️</span><div style="font-size:13px">
+        <b>你的工程分只有 0.30 —— 这是本次排名没能第一的唯一原因。</b><br>
+        权重 0.30 意味着它被连乘放大：即使价值分 0.90 接近满分，工程分塌到 0.30 会让总分从 0.80 掉到 0.58。
+        <b>交不出可运行产物的组，在这里拿不到分。</b></div>
+    </div>
+  </div>
+
+  <div class="grid g3" style="margin-top:16px">
+    <div class="card">
+      <h3>门槛层</h3>
+      <div class="kv" style="grid-template-columns:1fr auto">
+        <dt>门槛系数 G</dt><dd style="color:var(--ok)">1.0</dd>
+        <dt>门槛达成数</dt><dd>4 / 5</dd>
+        <dt>硬红线</dt><dd style="color:var(--ok)">未触发</dd>
+      </div>
+      <div class="faint" style="margin-top:12px;line-height:1.8">
+        风控类门槛项<b>不进乘法公式</b>，单独计「达成数」。</div>
+    </div>
+    <div class="card">
+      <h3>稳定系数 S</h3>
+      <div class="stat"><div class="v">— <small>本例未计入</small></div></div>
+      <p class="faint">稳定系数用于比较多站表现，单站示例不单独计算。</p>
+    </div>
+    <div class="card">
+      <h3>逐项反馈</h3>
+      <div style="font-size:12.5px;line-height:2.2;color:var(--muted)">
+        <span class="badge b-hot">强</span> 排除理由 —— 写清了 B/D 的天花板<br>
+        <span class="badge b-gate">弱</span> 工程分 —— 无 Eval 冻结<br>
+        <span class="badge b-cont">优</span> 负责人态度判读 —— 读出激励错配
+      </div>
+    </div>
+  </div>
+
+  <div class="callout c-info" style="margin-top:16px">
+    <span class="ic">🔍</span><div style="font-size:12.5px">
+      <b>同一案例下的两组评分示例</b><br>
+      <span class="mono" style="font-size:12px"><span id="fde-example-team">你们组</span> = 0.5849（价值强 / 工程弱）</span> ·
+      <span class="mono" style="font-size:12px">对手组 = 0.6450（均衡偏价值）</span><br>
+      比较两组的价值分、工程分和判断分，找出最影响总成绩的一项。
+    </div>
+  </div>
+  </details>
 </section>
 
 <!-- ══════════ ② 客户档案 ══════════ -->
@@ -909,80 +979,12 @@ a.logo:hover b{text-decoration:underline}
   </div>
 </section>
 
-<!-- ══════════ ⑤ 评分看板 ══════════ -->
-<section class="screen">
-  <div class="lbl">Scoreboard · 评分看板</div>
-  <h1><span data-fde-h1="&#123;S&#125; 结果 —— "></span><span id="fde-result-team">（未设组号）</span></h1>
-  <div id="published-results"></div>
-  <p class="sub">总成绩 = 门槛系数 × 几何平均 × 稳定系数。</p>
-  <div style="margin:8px 0 0;padding:8px 12px;border-radius:8px;background:#fff7e6;border:1px solid #f3d08a;font-size:12.5px;line-height:1.7"><b>以下为评分示例。</b> 讲师发布后，你们组的实际成绩会显示在本页上方。</div>
-
-  <div class="card" style="margin-top:26px">
-    <div class="score-hero">
-      <div style="text-align:center">
-        <div class="faint" style="margin-bottom:5px">总成绩</div>
-        <div class="bignum">0.5849</div>
-        <div class="mut" style="margin-top:9px">第 <b style="color:var(--ink)">2</b> / 6 组</div>
-      </div>
-      <div class="bars">
-        <div class="bar"><span class="mut">价值分</span><span class="track"><span class="fill" style="width:90%"></span></span><span class="val">0.90</span></div>
-        <div class="bar"><span class="mut">工程分</span><span class="track"><span class="fill bad" style="width:30%"></span></span><span class="val">0.30</span></div>
-        <div class="bar"><span class="mut">判断分</span><span class="track"><span class="fill warn" style="width:60%"></span></span><span class="val">0.60</span></div>
-        <div class="formula">G × C × S = 1.0 × ( 0.90^0.45 × 0.30^0.30 × 0.60^0.25 ) × 1.0 = 0.5849</div>
-        <div class="faint" style="margin-top:8px">阈值着色：&lt;0.5 红 · 0.5–0.8 琥珀 · &gt;0.8 主题色</div>
-      </div>
-    </div>
-    <hr class="sep">
-    <div class="callout c-warn">
-      <span class="ic">⚠️</span><div style="font-size:13px">
-        <b>你的工程分只有 0.30 —— 这是本次排名没能第一的唯一原因。</b><br>
-        权重 0.30 意味着它被连乘放大：即使价值分 0.90 接近满分，工程分塌到 0.30 会让总分从 0.80 掉到 0.58。
-        <b>交不出可运行产物的组，在这里拿不到分。</b></div>
-    </div>
-  </div>
-
-  <div class="grid g3" style="margin-top:16px">
-    <div class="card">
-      <h3>门槛层</h3>
-      <div class="kv" style="grid-template-columns:1fr auto">
-        <dt>门槛系数 G</dt><dd style="color:var(--ok)">1.0</dd>
-        <dt>门槛达成数</dt><dd>4 / 5</dd>
-        <dt>硬红线</dt><dd style="color:var(--ok)">未触发</dd>
-      </div>
-      <div class="faint" style="margin-top:12px;line-height:1.8">
-        风控类门槛项<b>不进乘法公式</b>，单独计「达成数」。</div>
-    </div>
-    <div class="card">
-      <h3>稳定系数 S</h3>
-      <div class="stat"><div class="v">— <small>本例未计入</small></div></div>
-      <p class="faint">稳定系数用于比较多站表现，单站示例不单独计算。</p>
-    </div>
-    <div class="card">
-      <h3>逐项反馈</h3>
-      <div style="font-size:12.5px;line-height:2.2;color:var(--muted)">
-        <span class="badge b-hot">强</span> 排除理由 —— 写清了 B/D 的天花板<br>
-        <span class="badge b-gate">弱</span> 工程分 —— 无 Eval 冻结<br>
-        <span class="badge b-cont">优</span> 负责人态度判读 —— 读出激励错配
-      </div>
-    </div>
-  </div>
-
-  <div class="callout c-info" style="margin-top:16px">
-    <span class="ic">🔍</span><div style="font-size:12.5px">
-      <b>同一案例下的两组评分示例</b><br>
-      <span class="mono" style="font-size:12px"><span id="fde-example-team">你们组</span> = 0.5849（价值强 / 工程弱）</span> ·
-      <span class="mono" style="font-size:12px">对手组 = 0.6450（均衡偏价值）</span><br>
-      比较两组的价值分、工程分和判断分，找出最影响总成绩的一项。
-    </div>
-  </div>
-</section>
-
 <div class="footnote">学员工作台 · 草稿保存在当前浏览器。正式提交时请导出 JSON 并按讲师要求交卷。</div>
 
-<!-- ══════════ ⑥ POC 资料包（学员视角 · 案例 #05 精工机械） ══════════ -->
+<!-- ══════════ ⑤ 进入 S2 的资料包（学员视角 · 案例 #05 精工机械） ══════════ -->
 <section class="screen">
-  <div class="lbl">PoC Material Pack · POC 资料包</div>
-  <h1>S2 我会收到什么 <span class="faint" style="font-size:16px;font-weight:400">案例 #05 精工机械 · 焊装车间「焊点质量判定与不合格品处置」</span></h1>
+  <div class="lbl">⑤ 进入 S2 的资料包</div>
+  <h1>S2 诊断共创 · PoC 资料包 <span class="faint" style="font-size:16px;font-weight:400">案例 #05 精工机械 · 焊装车间「焊点质量判定与不合格品处置」</span></h1>
   <p class="sub">这是你在 S2 站（诊断共创 PoC）<b>实际拿到手</b>的全部材料。分三组 ——
     <b>A 组</b>是客户当场给你的；<b>B 组是客户不会主动给你、你得自己问出来的</b>；<b>C 组</b>是你要交出去的东西。
     <b>B 组才是拉开差距的地方。</b></p>
@@ -1156,7 +1158,7 @@ a.logo:hover b{text-decoration:underline}
 
 </section>
 
-  <SetupGuide />
+
 
 </div>
 
@@ -1187,13 +1189,19 @@ document.addEventListener('keydown',function(e){ if(e.key==='Escape') closeM(); 
 
 <script is:inline>(function(){
   const list=document.querySelector('.dlist');
+  document.getElementById('show-score').onclick=()=>{
+    const board=document.getElementById('scoreboard');
+    board.open=true;
+    board.querySelector('summary').focus({preventScroll:true});
+    board.scrollIntoView({block:'start'});
+  };
   const tabs=document.querySelectorAll('nav.tabs button');
-  if(!list || !tabs[2]) return;
+  if(!list || !tabs[3]) return;
   function openField(row){
     const rows=Array.from(list.querySelectorAll('.drow[data-item]'));
     const fields=document.querySelectorAll('#fde-fields .fieldset');
     const field=fields[rows.indexOf(row)];
-    tabs[2].click();
+    tabs[3].click();
     if(!field || fields.length!==rows.length) return;
     field.tabIndex=-1;
     field.setAttribute('role','group');
@@ -1214,16 +1222,16 @@ document.addEventListener('keydown',function(e){ if(e.key==='Escape') closeM(); 
   }
   linkRows();
   new MutationObserver(linkRows).observe(list,{childList:true});
-  document.getElementById('fde-read').onclick=()=>tabs[1].click();
+  document.getElementById('fde-read').onclick=()=>tabs[2].click();
   document.getElementById('fde-resume').onclick=()=>{
     const row=Array.from(list.querySelectorAll('.drow[data-item]')).find(r=>!r.querySelector('.tick.done'));
-    if(row) openField(row); else tabs[2].click();
+    if(row) openField(row); else tabs[3].click();
   };
 })();</script>
 
 <script is:inline>
 (function () {
-  var files = ['/sim/l7_core.js?v=1.18.33','/sim/l7_rounds.js?v=1.18.33','/sim/l7_student_app.js?v=1.18.33'];
+  var files = ['/sim/l7_core.js?v=1.18.34','/sim/l7_rounds.js?v=1.18.34','/sim/l7_student_app.js?v=1.18.34'];
   var i = 0;
   function next() {
     if (i >= files.length) { return; }
