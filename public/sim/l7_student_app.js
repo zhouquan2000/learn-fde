@@ -7,7 +7,7 @@
   'use strict';
   var F = window.FDE;
   if (!F) { console.error('[fde] l7_core.js 未加载'); return; }
-  var RD = window.FDE_ROUNDS || null;   /* 本站内容目录(可选依赖:缺失时退化为 R1 文案) */
+  var RD = window.FDE_ROUNDS || null;   /* 回合内容目录(可选依赖:缺失时退化为 R1 文案) */
 
   /* ⭐ 当前案例号 —— **唯一来源**是讲师端下发的开班配置（`F.KEY.CLASS.case_id`）。
      ⚠️ 缺陷来源（2026-09-29 接入 #05 时撞出）：原先 4 处 `RD.base(…'C03')` 把案例写死，
@@ -16,7 +16,7 @@
         而且学员看不出来。凡「界面声明过的状态，代码必须遵守它」。 */
   function curCase() {
     var cls = F.get(F.KEY.CLASS, {}) || {};
-    return cls.case_id || 'C05';
+    return cls.case_id || 'C03';   /* 未开班时回落到首期卡，与讲师端默认一致 */
   }
 
   /* 当前站号('S1'..'S5')。注意 fde.round 存的是**对象**,不是字符串(曾致 B11)。 */
@@ -30,26 +30,26 @@
      ⚠️ 缺陷来源(2026-09-26 真实浏览器走查撞出):状态条用它显示「🔴 提交未开放」,
         而**导出按钮根本不看这个状态** ⇒ 界面写着"未开放"却真能导出,
         且包内 `round` 写成了 `null`(文件名 `fde_null_T02_xxxx.json`),
-        讲师拿到不知道是哪一站的提交、归档不进去。
+        讲师拿到不知道是哪一回合的提交、归档不进去。
      判据:**凡是界面声明过的状态,代码必须遵守它** —— 否则就是"显示值 ≠ 实际行为",
         与「显示值 ≠ 计算值」是同一类事故。
      ⚠️ 这里**故意不回落到 'S1'**:那个回落是给**显示**用的,
-        写进提交包就是"替讲师决定本站" ⇒ 未开班时宁可导不出去(见导出按钮的提示)。 */
+        写进提交包就是"替讲师决定回合" ⇒ 未开班时宁可导不出去(见导出按钮的提示)。 */
   function submitState() {
     var r = F.get(F.KEY.ROUND, null);
     var round = (typeof r === 'string') ? r : ((r && r.round) || null);
     var open = !!(r && r.open !== false && round);
     return { open: open, round: round };
   }
-  /* 把本站文案刷到页面骨架(顶部旗标/各屏标题)。
+  /* 把回合文案刷到页面骨架(顶部旗标/各屏标题)。
      ⚠️ 存在的理由:这些文案原先写死在 HTML 里(记 B14),发布 S2–S5 后界面仍显示 S1。 */
   function syncChrome() { if (RD && RD.applyChrome) { RD.applyChrome(currentRound()); } }
 
-  /* ─────────── 本站时钟(C112)───────────
+  /* ─────────── 回合时钟(C112)───────────
      ⚠️ 原先这里显示的是**写死的**「剩余 02:47:12 / 04:00:00 / 进度 31%」——
        学员会当成真时间,是 B4/B12/B14/B15 同类的「静态度量冒充实际状态」。
-     现在改成**真算**:`published_at`(讲师端发布时写入)+ `minutes`(开班配置里的本站时限)。
-     **没有时限配置时不编数字** —— 显示「讲师未设本站时限」,并清掉百分比。 */
+     现在改成**真算**:`published_at`(讲师端发布时写入)+ `minutes`(开班配置里的回合时限)。
+     **没有时限配置时不编数字** —— 显示「讲师未设本回合时限」,并清掉百分比。 */
   function syncClock() {
     var rnd = F.get(F.KEY.ROUND, null) || {};
     if (typeof rnd === 'string') { rnd = { round: rnd }; }
@@ -66,7 +66,7 @@
       if (total) { total.textContent = ''; }
       if (fill) { fill.style.width = '0%'; }
       if (pct) { pct.textContent = '—'; }
-      if (note) { note.textContent = '讲师未设本站时限 —— 不显示倒计时。'; }
+      if (note) { note.textContent = '讲师未设本回合时限 —— 不显示倒计时。'; }
       return;
     }
     var msg = c.closed ? '已收卷' : (c.expired ? '已到时' : '剩余 ' + c.left);
@@ -76,8 +76,8 @@
     if (fill) { fill.style.width = c.pct + '%'; }
     if (pct) { pct.textContent = c.pct + '%'; }
     if (note) {
-      note.textContent = c.closed ? '讲师已关闭提交 —— 本站收卷。'
-        : (c.expired ? '本站时限已到，请等待讲师发下一站。' : '进度按「已用时间 ÷ 本站时限」实时计算。');
+      note.textContent = c.closed ? '讲师已关闭提交 —— 本回合收卷。'
+        : (c.expired ? '本回合时限已到，请等待讲师发下一回合。' : '进度按「已用时间 ÷ 回合时限」实时计算。');
     }
   }
   /* 每秒对齐一次(只在真有倒计时时跑,未设时限则完全不启定时器)。
@@ -116,7 +116,7 @@
     return e;
   }
 
-  /* ─────────── 0. 本站驱动:清单与表单都按目录建 ───────────
+  /* ─────────── 0. 回合驱动:清单与表单都按目录建 ───────────
      ⚠️ 存在的理由:交付物清单 7 行与表单 7 个 fieldset 原先全部按 R1 写死在 HTML
         (记 B16)。发布 S2–S5 后清单/表单仍是 R1 的,与目录里的项数自相矛盾 ——
         和 B4/B12/B14 同属「静态度量冒充实际状态」。 */
@@ -147,7 +147,7 @@
     return true;
   }
 
-  /* 交付物表单:非 R1 本站按目录生成。
+  /* 交付物表单:非 R1 回合按目录生成。
      R1 保留 HTML 里的专用控件 —— 4 个排序下拉与主价值三分轨是调过并验过的,
      通用文本框表达不了「全排 + 严禁加总」这类判据。 */
   /* ═══════════ ③ 结构化数值项(2026-09-26) ═══════════
@@ -247,7 +247,7 @@
       } else {
         out.appendChild(elHTML('div', 'faint',
           '本案例是<b>成本池型</b>核算：分子来自『📊 成本池逐项表』里你自己列的项。'
-          + '<b>价值兑现率由讲师侧按本案例口径核定。</b>'));
+          + '<b>价值兑现率由讲师侧按本案例口径核定 —— 学员端不显示分母。</b>'));
       }
       return;
     }
@@ -278,7 +278,7 @@
     var n = numsAll();
     /* ⭐ ③-b/裁定①:参数一律走 `F.effectiveInputs` —— 案例级基线平台带入、
        分母取**开班锁定的已批准范围**,学员端不再出现这些输入框。
-       ⚠️ 「已批准范围」在学员这边来源有二:①本站填了 `V_scope`(R3) ②上一站锁定的值(本地记住,R4/R5 沿用)。
+       ⚠️ 「已批准范围」在学员这边来源有二:①本回合填了 `V_scope`(R3) ②上一回合锁定的值(本地记住,R4/R5 沿用)。
           两者都没有时由 core 回落到**案例级已批准范围**,并在来源里写明 —— 不静默用一个错的分母。 */
     var _key = roundKey() || 'R2';
     if (n.V_scope !== undefined && n.V_scope !== null) { F.put('fde.lock', { V_scope: n.V_scope }); }
@@ -286,7 +286,7 @@
     var inp = F.effectiveInputs(_key, n, B, { V_scope: _lk.V_scope });
     var nField = Number(out.getAttribute('data-nfield') || '0');
     var sub = draftSub();
-    /* ⭐ 裁定②:r 逐本站不同 —— R2 用 EvalRun 的 r;R3 用真实运行 `r_prod`;
+    /* ⭐ 裁定②:r 逐回合不同 —— R2 用 EvalRun 的 r;R3 用真实运行 `r_prod`;
        R4/R5 沿用 R3 冻结的实测值(本地记住)。**两端同源**,否则学员与讲师看到的分数会不一致。 */
     var _er = F.effectiveR(_key, n, sub);
     var r = _er.r;
@@ -448,7 +448,7 @@
   var EVRUN_FIELDS = [
     { k: 'eval_id',     label: '产物编号',     ph: '如 EV-T01-S2-01', note: '你自己的跑批编号' },
     { k: 'dataset_ref', label: '验收集标识',   ph: '如 holdout-200（与开发集隔离）',
-      note: '⚠️ 请与成本核算使用同一批数据' },
+      note: '⚠️ 必须与 CostModel 指向同一批数据（R2 软门槛）' },
     { k: 'run_at',      label: '跑批时间',     ph: '如 2026-09-26 15:00', note: '可留空' },
     { k: 'r',           label: '实测解决率 r', ph: '0–1',  note: '这个数会被平台拿去算兑现率' },
     { k: 'n',           label: '样本量 n',     ph: '如 200', note: '缺了就核不了 r 的分母' },
@@ -589,7 +589,7 @@
         '⚠︎ 有 ' + r.gaps.length + ' 项还没把 C₀ / C₁ 填齐，已经<b>不算进 Δ</b>（不拿 0 顶替）。'));
     }
     out.appendChild(elHTML('div', 'faint',
-      '⚠️ 这只是<b>你自己列出的项</b>加出来的数。价值兑现率由讲师侧按本案例的口径核定。'));
+      '⚠️ 这只是<b>你自己列出的项</b>加出来的数。价值兑现率由讲师侧按本案例的口径核定 —— 这里不显示分母。'));
   }
 
   function buildEvalRun(decl) {
@@ -608,7 +608,9 @@
     box.appendChild(cl('div', 'hint', decl.hint || ''));
 
     var note = cl('div', 'fde-evnote');
-    note.textContent = '请填写评测编号和验收集，保留可复验的记录。仅填写解决率无法作为评分依据。';
+    note.textContent = '为什么不是「填个 r」：D04 §6.4 约束③ 要求 r 必须来自可标识的实测产物。'
+      + '编号与验收集填齐了，平台才采信这个 r，并据此算 Δ / Δ上限 / 兑现率；'
+      + '只写一个 r 数字，平台一律不认。讲师可据此要求现场重跑（D08 复核）。';
     box.appendChild(note);
 
     var grid = cl('div', 'fde-evgrid');
@@ -632,7 +634,7 @@
     vi.type = 'text'; vi.className = 'fde-evin fde-evro';
     vi.setAttribute('data-e', 'version'); vi.readOnly = true; vi.value = decl.version;
     vc.appendChild(vi);
-    vc.appendChild(cl('div', 'faint', '由本站目录给定，不可改'));
+    vc.appendChild(cl('div', 'faint', '由本回合目录给定，不可改'));
     grid.appendChild(vc);
     box.appendChild(grid);
 
@@ -642,7 +644,7 @@
     /* 正主项提示:这份登记是给哪一项用的 */
     if (decl.holder) {
       box.appendChild(cl('div', 'fde-numg faint',
-        '⤴ 本登记供 ' + decl.holder + ' 取值：r 只从这份产物带出。'));
+        '⤴ 本登记供 ' + decl.holder + ' 取值：r 只从这份产物带出，界面上没有第二个地方能写它。'));
     }
 
     ['input', 'change'].forEach(function (ev) {
@@ -712,7 +714,7 @@
     if (_er3.isProd) {
       var rl = cl('div', _er3.baseline !== null && r !== null && Math.abs(r - _er3.baseline) > 0.10
         ? 'fde-numv warn' : 'fde-numl');
-      rl.textContent = '▶ 本站进 Δ 的 r = ' + (r === null ? '未产出' : r) +
+      rl.textContent = '▶ 本回合进 Δ 的 r = ' + (r === null ? '未产出' : r) +
         '（真实运行 r_prod = 正确 ÷ 实际进入 AI 路径）' +
         (r === null ? ' —— 还需填 N_ok 与 N_ai'
                     : '') +
@@ -808,40 +810,97 @@
     return true;
   }
 
-  /* ─────────── 1. 顶部状态条:组号 / 本站 ─────────── */
+  /* ─────────── 1. 顶部状态条:组号 / 回合 ─────────── */
   function buildStatusBar() {
-    const me = window.studentProfile;
-    const role = me.role.startsWith('IQA') ? 'IQA' : me.role;
-    const station = currentRound();
-    const cid = curCase();
-    const cases = {C05:'精工机械（制造加工＋生产质量）', C03:'优选生活（零售电商＋客服售后）'};
-    const name = cases[cid] || (F.get(F.KEY.CLASS,{}) || {}).case_name || '待确认';
-    const greeting = document.getElementById('welcome');
-    function bold(value) {
-      const b = document.createElement('b');
-      b.textContent = value;
-      return b;
+    var cls = F.get(F.KEY.CLASS, null) || {};
+    var rnd = F.get(F.KEY.ROUND, null) || {};
+
+    var bar = el('div',
+      'display:flex;flex-wrap:wrap;gap:10px;align-items:center;' +
+      'background:#f5f7fa;border:1px solid #e3e6ea;border-radius:10px;' +
+      'padding:10px 14px;margin:0 0 18px;font-size:13px;');
+    bar.id = 'fde-status-bar';   /* 结果卡锚定在它下方（2026-11-13 走查裁定） */
+
+    function chip(label, val, strong) {
+      var c = el('span', 'display:inline-flex;gap:6px;align-items:center;');
+      c.appendChild(el('span', 'color:#6b7280;', label));
+      c.appendChild(el('span', 'font-weight:' + (strong ? '700' : '500') + ';color:#111827;', val));
+      return c;
     }
-    greeting.replaceChildren('你好！',bold(me.name),'，你属于',bold(me.team),'小组，你的角色是',
-      bold(role),'，你现在位于FDE五站中的',bold('第'+station.slice(1)+'站 '+station),
-      '，模拟案例',bold(cid+'：'+name),'。');
-    document.getElementById('submission-state').textContent = submitState().open ? '提交开放' : '提交未开放';
-    document.getElementById('fde-result-team').textContent = me.team;
-    document.getElementById('fde-example-team').textContent = '示例组';
-    document.getElementById('open-pack').onclick = () => document.querySelectorAll('nav.tabs button')[5].click();
-    const checks = [...document.querySelectorAll('[data-prep]')];
-    const key = 'fde.setup.windows.v2.'+me.id;
-    const done = F.get(key,[]);
-    function count() {
-      const selected = checks.filter(c=>c.checked).map(c=>c.dataset.prep);
-      document.getElementById('prep-progress').textContent = '已完成 '+selected.length+' / '+checks.length;
-      return selected;
+
+    var TEAM = localStorage.getItem('fde.myTeam') || '—';
+    /* ⭐ 与导出按钮**共用** `submitState()` —— 不再各自算一遍(那正是缺陷来源) */
+    var isOpen = submitState().open;
+
+    bar.appendChild(chip('组号', TEAM, true));
+    bar.appendChild(el('span', 'color:#d1d5db;', '│'));
+    bar.appendChild(chip('当前回合', rnd.round || '未开班', true));
+    bar.appendChild(el('span', 'color:#d1d5db;', '│'));
+    bar.appendChild(chip('案例', (cls.case_id || '未选卡') + (cls.case_name ? ' · ' + cls.case_name : '')));
+
+    var st = el('span',
+      'margin-left:auto;font-weight:600;padding:3px 10px;border-radius:999px;font-size:12px;' +
+      (isOpen ? 'background:#e7f6ec;color:#0f7a3d;' : 'background:#fdeaea;color:#b42318;'),
+      isOpen ? '🟢 提交开放' : '🔴 提交未开放');
+    bar.appendChild(st);
+
+    /* 「我是哪一组」—— 学员自填,存 localStorage(无账号方案 A1 的组号来源)
+       ⚠️ B5 修复(2026-09-26 首跑发现):原先用原生 prompt(),不可样式化、
+       部分平板浏览器会屏蔽、且不校验打错的组号。改为状态条内联输入。 */
+    var setTeam = function (v) {
+      v = String(v || '').trim().toUpperCase();
+      if (!v) return false;
+      if (v.length > 8) { alert('组号太长了，应该像 T01 这样（不超过 8 个字符）。'); return false; }
+      localStorage.setItem('fde.myTeam', v);
+      sessionStorage.setItem('fde.teamFlash', v);   /* ✅ 显式回执：刷新后闪「组号已设置为 X」(2026-10-15 走查) */
+      location.reload();
+      return true;
+    };
+
+    var wrapT = el('span', 'margin-left:8px;display:inline-flex;gap:4px;align-items:center;');
+    var tInp = el('input', 'width:62px;font-size:12px;padding:4px 7px;border:1px solid #d1d5db;' +
+      'border-radius:6px;text-transform:uppercase;');
+    tInp.type = 'text'; tInp.placeholder = 'T01';
+    tInp.value = (TEAM === '—' ? '' : TEAM);
+    tInp.title = '讲师组的组卡上有你的组号（如 T01）。本班不使用个人账号，组号即身份。';
+    tInp.onkeydown = function (e) { if (e.key === 'Enter') { setTeam(tInp.value); } };
+    tInp.onblur = function () { if (tInp.value.trim() && tInp.value.trim().toUpperCase() !== TEAM) { setTeam(tInp.value); } };
+    var btn = el('button',
+      'font-size:12px;padding:4px 10px;border:1px solid #d1d5db;' +
+      'background:#fff;border-radius:6px;cursor:pointer;', '设置组号');
+    btn.onclick = function () { setTeam(tInp.value); };
+    wrapT.appendChild(tInp); wrapT.appendChild(btn);
+    bar.appendChild(wrapT);
+
+    if (TEAM === '—') {
+      var warn = el('span', 'margin-left:8px;font-size:12px;color:#b42318;font-weight:600;',
+        '← 先设组号，否则成绩回不到你名下');
+      bar.appendChild(warn);
     }
-    checks.forEach(c=>{
-      c.checked = Array.isArray(done) && done.includes(c.dataset.prep);
-      c.onchange = () => F.put(key,count());
+
+    var host = document.querySelector('.page') || document.body;
+    host.insertBefore(bar, host.firstChild);
+
+    /* ✅ 显式回执：设置组号成功、刷新回来后，在状态条上方短暂置顶一条确认 */
+    var _tf = sessionStorage.getItem('fde.teamFlash');
+    if (_tf) {
+      sessionStorage.removeItem('fde.teamFlash');
+      var _fl = el('div', 'margin:0 0 12px;display:flex;justify-content:flex-end;', '');   /* 右对齐：与状态条右侧「提交开放/组号」胶囊同轴 */
+      var _pill = el('span', 'padding:8px 12px;border-radius:8px;background:#e7f6ec;color:#0f7a3d;' +
+        'font-weight:600;font-size:13px;', '✅ 组号已设置为 ' + _tf);
+      _fl.appendChild(_pill);
+      host.insertBefore(_fl, bar.nextSibling);
+      setTimeout(function () { _fl.style.transition = 'opacity .6s'; _fl.style.opacity = '0'; setTimeout(function () { _fl.remove(); }, 650); }, 3500);
+    }
+
+    // 原型的横幅里写死了示意组名,同步成真实的(否则与状态条自相矛盾)
+    var TEAM2 = localStorage.getItem('fde.myTeam') || '（未设组号）';
+    ['fde-banner-team', 'fde-result-team', 'fde-example-team'].forEach(function (id) {
+      var n = document.getElementById(id);
+      if (n) { n.textContent = (id === 'fde-example-team' ? (TEAM2 === '（未设组号）' ? '你们组' : TEAM2) : TEAM2); }
     });
-    count();
+    /* 原实现是"在页面里找写死的 Delta-0x 再换掉";
+       现在 HTML 已改用 id 占位(上面那段),这段扫描成了死代码,删掉。 */
   }
 
   /* ─────────── 2. 交付物表单:绑定 + 自动存草稿 ─────────── */
@@ -872,7 +931,7 @@
     if (!pool.length) {
       var p0 = document.createElement('div');
       p0.className = 'card';
-      p0.textContent = '本站目录未提供质询题。';
+      p0.textContent = '本回合目录未提供质询题。';
       box.appendChild(p0);
       return;
     }
@@ -936,7 +995,7 @@
 
   function collectForm(dryRun) {
     var out = { items: [], gates_passed: [], eng_self: {}, judge_self: {} };
-    /* item_id 前缀随本站变 —— 原实现写死 'R1-'(记 B16),换本站后草稿键全错 */
+    /* item_id 前缀随回合变 —— 原实现写死 'R1-'(记 B16),换回合后草稿键全错 */
     var rkp = roundKey() || 'R1';
     document.querySelectorAll('.fieldset').forEach(function (fs) {
       if (fs.classList.contains('npc-q')) { return; }   /* P8 质询应答不是交付物 */
@@ -1024,8 +1083,8 @@
     /* ⭐ 与状态条/导出按钮**同一个来源**(`submitState`)—— 原先这里写 null、状态条显示 S1,
        两个来源打架(2026-09-26 走查撞出)。 */
     out.round = submitState().round;
-    out.team_id = window.studentProfile.team || null;
-    out.case_id = curCase();
+    out.team_id = localStorage.getItem('fde.myTeam') || null;
+    out.case_id = (F.get(F.KEY.CLASS, {}) || {}).case_id || null;
     out.npc_answers = collectNpc();      /* P8 甲方质询应答 —— 判 B 项的证据,不是交付物 */
     /* ⭐ B 组申领记录（2026-09-30 加）—— 从本机申领台读出，随包交给讲师。
        ⚠️ **不是交付物**：它是「会不会问问题」的证据（问了几次 / 哪几次泛问没问到 / 命中哪几份）。
@@ -1138,7 +1197,7 @@
       var gdone = gates.filter(function (i) { return d.gates_passed.indexOf(i.item_id) >= 0; }).length;
       /* 统计:分子分母都要活算。
          ⚠️ 原实现用 `/\s*\/ 7/` 与 `/\/ 3/` 正则匹配**写死的 7 与 3**(记 B15),
-            换个 10 项的本站正则就匹配不上 ⇒ 统计静默不更新。改成按 data 钩子取。 */
+            换个 10 项的回合正则就匹配不上 ⇒ 统计静默不更新。改成按 data 钩子取。 */
       var stItems = document.querySelector('[data-fde-stat="items"] .v');
       var stGates = document.querySelector('[data-fde-stat="gates"] .v');
       if (stItems) { stItems.innerHTML = done + '<small> / ' + d.items.length + '</small>'; }
@@ -1157,7 +1216,7 @@
     (function restoreEvalRun() {
       var box = document.getElementById('fde-evalrun');
       if (!box) { return; }
-      /* 1.18.25：只认本站的登记（切本站后不沿用上一站的 EvalRun） */
+      /* 1.18.25：只认当前回合的登记（切回合后不沿用上一回合的 EvalRun） */
       var _crEv = currentRound ? currentRound() : (draft && draft.round);
       var _byREv = (draft && draft.artifactsByRound) || {};
       var ev = (_byREv[_crEv] && _byREv[_crEv].eval) ||
@@ -1195,9 +1254,9 @@
   }
 
   function save() {
-    /* ⭐ 1.18.21：collectForm() 只有本站 —— 直接覆盖会抹掉上一站草稿
-       (在 S2 改一个字，切回 S1 表单空白)。合并：保留其它本站的
-       items / gates_passed / npc_answers(npcs 的 q 带本站前缀，天然不撞)。 */
+    /* ⭐ 1.18.21：collectForm() 只有当前回合 —— 直接覆盖会抹掉上一回合草稿
+       (在 S2 改一个字，切回 S1 表单空白)。合并：保留其它回合的
+       items / gates_passed / npc_answers(npcs 的 q 带回合前缀，天然不撞)。 */
     var cur = collectForm();
     var old = F.get(F.KEY.DRAFT, null);
     if (old) {
@@ -1211,7 +1270,7 @@
       var keepNpc = (old.npc_answers || []).filter(function (a) { return a && a.q && !curQ[a.q]; });
       cur.npc_answers = keepNpc.concat(cur.npc_answers || []);
     }
-    /* ⭐ 1.18.25：artifacts（EvalRun 登记 / 成本池）也按本站隔离 —— 否则切到 S3 时
+    /* ⭐ 1.18.25：artifacts（EvalRun 登记 / 成本池）也按回合隔离 —— 否则切到 S3 时
        登记表里还是 S2 的 v1.0 / r=0.72，S3 包会带着它导出（版本不符：R3 要 Eval v2.0）。 */
     var _byR = (old && old.artifactsByRound) || {};
     if (old && old.artifacts && !old.artifactsByRound && old.round) { _byR[old.round] = old.artifacts; }
@@ -1238,7 +1297,8 @@
     box.appendChild(h3('📦 提交'));
 
     var hint = el('div', 'font-size:12px;color:#6b7280;line-height:1.7;margin-bottom:10px;');
-    hint.textContent = '核对交付物后，导出提交包交给讲师。如需修改，请在表单里修改后重新导出。';
+    hint.innerHTML = '导出的是<b>提交包</b>(JSON)，含你的 7 项交付物 + <b>指纹</b>。<br>' +
+                     '依据 C108 §2.3：指纹用于讲师核验，<b>改动一个字符就会失效</b>。';
     box.appendChild(hint);
 
     /* ⭐ 导出必须**遵守界面已经声明过的状态**（🟢 提交开放 / 🔴 提交未开放）。
@@ -1250,12 +1310,12 @@
 
     function doExport(dryRun) {
       var d = collectForm(dryRun);
-      if (!d.team_id) { alert('缺少组号，请联系讲师。'); return; }
+      if (!d.team_id) { alert('还没有设置组号。请点顶部「设置组号」。'); return; }
       if (!d.items.some(itemHasContent)) {
         alert('表单还是空的 —— 先填至少一项。'); return;
       }
       if (!dryRun && !submitState().open) {
-        alert('请等待讲师开放本站提交后再导出。');
+        alert('提交未开放：讲师尚未发布本回合，包内的回合号会是空的。请等讲师发布后再导出。');
         return;
       }
       var pkg = F.makePackage(d);
@@ -1278,10 +1338,24 @@
     if (!ss.open) {
       btn.disabled = true;
       box.appendChild(el('div', 'margin-top:8px;font-size:12px;color:#b42318;line-height:1.7;',
-        '请先保存草稿，等待讲师开放本站提交。'));
+        '讲师尚未开班、或尚未发布本回合（当前回合 = ' + (ss.round || '未开班') + '）。' +
+        '此时导出的话，提交包里「是哪一回合」是空的，讲师无法归档 —— 所以这里锁住了。'));
     }
     btn.onclick = function () { doExport(false); };
     box.appendChild(btn);
+
+    /* 🧪 演练出口 —— **只在未开班时出现**（开班后正常出口就是唯一正路，不给学员两条容易混淆的路）。 */
+    if (!ss.open) {
+      var dry = el('button',
+        'width:100%;padding:10px;margin-top:8px;border:1px dashed #d1a000;border-radius:8px;' +
+        'background:#fffbeb;color:#8a6d00;font-size:13px;font-weight:600;cursor:pointer;',
+        '🧪 导出演练样本（开班前自测用）');
+      dry.onclick = function () { doExport(true); };
+      box.appendChild(dry);
+      box.appendChild(elHTML('div', 'margin-top:6px;font-size:12px;color:#8a6d00;line-height:1.7;',
+        '演练样本会带 <b>dry_run</b> 标记、文件名以 <b>DRYRUN</b> 开头，讲师端一眼认得出，' +
+        '且<b>不计入判分与排名</b>。用途：开班前把「填表→导出→导入判分」整条链路先跑通一次。'));
+    }
 
     var sub = el('div', 'font-size:12px;color:#9ca3af;margin-top:8px;display:flex;justify-content:space-between;');
     var h = el('span', '', ''); h.id = 'fde-save-hint';
@@ -1311,29 +1385,29 @@
   function buildResult() {
     var res = F.get(F.KEY.RESULT, null);
     if (!res) return;
-    /* ⭐ 1.18.21 跨站守卫：res.round ≠ 本站时这是上一站的旧成绩，
-       不能再挂「本站成绩」的标题(2026-12-16 走查 S2 撞出)。 */
+    /* ⭐ 1.18.21 跨回合守卫：res.round ≠ 当前回合时这是上一回合的旧成绩，
+       不能再挂「本回合成绩」的标题(2026-12-16 走查 S2 撞出)。 */
     var curR = submitState().round || '';
     var stale = !!(res.round && curR && String(res.round) !== String(curR));
-    var host = document.getElementById('published-results');
+    var host = document.querySelector('.page') || document.body;
 
     var box = card('');
     box.style.cssText += 'margin:20px 0;border:2px solid #111827;';
     box.appendChild(h3(stale
-      ? ('🏁 上一站（' + res.round + '）成绩（讲师回传）')
-      : '🏁 本站成绩（讲师回传）'));
+      ? ('🏁 上一回合（' + res.round + '）成绩（讲师回传）')
+      : '🏁 本回合成绩（讲师回传）'));
     if (stale) {
       box.appendChild(el('div', 'font-size:12.5px;color:#6b7280;margin:0 0 10px;',
-        '本站 ' + curR + ' 尚未判分 —— 以下是 ' + res.round + ' 的结果，讲师发布新成绩后本卡片更新。'));
+        '当前回合 ' + curR + ' 尚未判分 —— 以下是 ' + res.round + ' 的结果，讲师发布新成绩后本卡片更新。'));
     }
 
     var mine = (res.teams || []).filter(function (t) {
-      return t.team_id === (window.studentProfile.team || '');
+      return t.team_id === (localStorage.getItem('fde.myTeam') || '');
     })[0];
 
     if (!mine) {
       box.appendChild(el('div', 'font-size:12.5px;color:#6b7280;',
-        '本站结果已发布，但没有找到你的组（' + (window.studentProfile.team || '未设置') + ')。'));
+        '本回合结果已发布，但没有找到你的组（' + (localStorage.getItem('fde.myTeam') || '未设置') + ')。'));
     } else {
       var big = el('div', 'font-size:34px;font-weight:800;letter-spacing:-.02em;');
       big.textContent = mine.total === null ? '—' : (mine.total * 100).toFixed(1);
@@ -1343,7 +1417,7 @@
 
       var rk = el('div', 'font-size:13px;color:#6b7280;margin:2px 0 12px;');
       rk.textContent = '排名 ' + mine.rank + ' / ' + (res.teams || []).length +
-                       '  · 本站 ' + res.round + '  · ' + (res.published_at || '');
+                       '  · 回合 ' + res.round + '  · ' + (res.published_at || '');
       box.appendChild(rk);
 
       var tbl = el('table', 'width:100%;border-collapse:collapse;font-size:12.5px;');
@@ -1377,13 +1451,13 @@
     // 排行榜(学员也能看 = 「跨组可见」)
     if (res.teams && res.teams.length > 1) {
       var lb = el('div', 'margin-top:16px;');
-      lb.appendChild(h3(stale ? ('上一站（' + res.round + '）排行榜') : '排行榜'));
+      lb.appendChild(h3(stale ? ('上一回合（' + res.round + '）排行榜') : '排行榜'));
       var t2 = el('table', 'width:100%;border-collapse:collapse;font-size:12.5px;');
       t2.innerHTML = '<thead><tr style="text-align:left;color:#6b7280">' +
         '<th style="padding:6px 0">名次</th><th>组</th><th style="text-align:right">总分</th></tr></thead>';
       var b2 = el('tbody');
       res.teams.forEach(function (t) {
-        var isMe = t.team_id === (window.studentProfile.team || '');
+        var isMe = t.team_id === (localStorage.getItem('fde.myTeam') || '');
         var tr = el('tr', 'border-top:1px solid #eef0f3;' + (isMe ? 'background:#fffbeb;font-weight:700;' : ''));
         tr.innerHTML = '<td style="padding:7px 0">' + t.rank + '</td>' +
           '<td>' + (t.team_name || t.team_id) + (isMe ? ' ← 你' : '') + '</td>' +
@@ -1400,14 +1474,18 @@
           而这张表与成绩无关（不计分、也不依赖 RESULT），必须自己渲染。
           （2026-09-30 实测踩到：挂在里面 ⇒ 未开班时整块不出现。） */
 
-    host.appendChild(box);
+    /* ⭐ 结果卡固定插在状态条下方（2026-11-13 走查裁定 A）：
+       原实现插 firstChild ⇒ 卡片跑到状态条**上方**，且 host 回落 body 后位置随 DOM 漂移。 */
+    var _bar = document.getElementById('fde-status-bar');
+    if (_bar && _bar.parentNode) { _bar.parentNode.insertBefore(box, _bar.nextSibling); }
+    else { host.insertBefore(box, host.firstChild); }
   }
 
   /* 📣 全班 B 组申领情况（讲师点「分享」后出现；**不计入任何得分**） */
   function buildClaimShare() {
     var cs = F.get(F.KEY.CLAIMPUB, null);
     if (!cs || !cs.groups || !cs.groups.length) { return; }
-    var host = document.getElementById('published-results');
+    var host = document.querySelector('.page') || document.body;
     var cb = card('');
     cb.style.cssText += 'margin:20px 0;';
     cb.appendChild(h3('📣 全班 B 组申领情况（讲师分享 · 不计入分数）'));
@@ -1420,7 +1498,7 @@
       '<th style="text-align:right">命中</th><th style="text-align:right">未识别</th>' +
       '<th>把哪些材料问出来了</th></tr></thead>';
     var cbody = el('tbody');
-    var myT = window.studentProfile.team || '';
+    var myT = localStorage.getItem('fde.myTeam') || '';
     cs.groups.forEach(function (g) {
       var isMe = g.team_id === myT;
       var tr = el('tr', 'border-top:1px solid #eef0f3;' + (isMe ? 'background:#fffbeb;font-weight:700;' : ''));
@@ -1449,7 +1527,7 @@
     var pref = (roundKey() || 'R1') + '-';
     if (d && d.items) {
       d.items.forEach(function (it) {
-        /* ⭐ 1.18.21：草稿跨站共用 —— 只数本站的条目，
+        /* ⭐ 1.18.21：草稿跨回合共用 —— 只数当前回合的条目，
            否则 S2 显示「10 项 · 已完成 7 项」(那是 S1 的 7 条)。 */
         if (String(it.item_id || '').indexOf(pref) !== 0) { return; }
         var filled = itemHasContent(it);
@@ -1538,8 +1616,8 @@
     var exTa = document.getElementById('fde-r1-excl');
     if (exTa && EXCLP[cid]) { exTa.placeholder = EXCLP[cid]; }
     var OWNP = {
-      C03: '俞敏希望顾客咨询后能下单，但公司还在考核每次接待的成本。如果客服中心承担全部费用，新增订单又只算销售部门的业绩，她会担心什么？',
-      C05: '邱建平担心不合格的零件发到客户手里，也担心停线耽误交货。你会先向他核实哪些数据？如果试点涉及改造生产线，准备怎样安排时间和审批？'
+      C03: '判读：俞敏今年背转化指标，但考核表仍是「每会话成本」—— 做转化她要花预算，年底看表成本反而涨了。她的犹豫源于激励错配，而非不认可技术……\n应对：先把「转化收益记在谁的账上、怎么被确认」讲清楚，再把第一期价值锚定在她考核表能兑现的指标上……',
+      C05: '判读：邱建平一年最怕两件事 —— 一个流出、一个停线（停线一小时八万）；他手上最稀缺的是改造窗口（每年仅 2 次、每次 ≤72h）。\n应对：先正面答他三句 —— 数据从哪拿、一年坏几十次怎么训、动控制逻辑谁签字；再把「这笔钱记在谁账上」讲清楚……'
     };
     var owTa = document.getElementById('fde-r1-owner');
     if (owTa && OWNP[cid]) { owTa.placeholder = OWNP[cid]; }
@@ -1563,20 +1641,27 @@
            '质检员', '那张表', '夜班加严', '加严抽检',
            '焊渣飞溅', '电极磨损印', '压痕过深', '系统里没有', '多出来的类目', '缺陷类目', '返修次数'] },
     { id: 'B2', kind: 'text', name: '现场口头规则（班组长 / 老质检员 / 维修班）',
-      text: '<b>班组长</b>「同一个焊点如果返修了两次或更多，得跟我说一声。这是我在班上交代的，还没写进正式文件。」<br>'
-          + '<b>质检员</b>「夜班现在每 30 分钟抽查 5 件。班组长在质量例会上提过，质量部同意先试行，正式文件还没改。」<br>'
-          + '<b>维修人员</b>「按我们的经验，焊机要是发出金属摩擦声，往往是电极臂的轴承磨损了。一般会提前换，免得设备突然停下来。」<br>'
-          + '<span class="faint">请把这三条标为口头信息。它们影响检查过程，不能代替正式的焊点合格判定标准。</span>',
+      text: '<b>问到的三条 —— 都没写进任何受控文件：</b><br>'
+          + '① 同一焊点 <b>返修 2 次以上要报班组长</b>（班组长口头要求）。<br>'
+          + '② <b>夜班抽检加严到每 30 分钟 5 件</b>（班组长在质量例会上提的，质量部同意试行，<b>但没有修订文件</b>）。<br>'
+          + '③ 焊机<b>异响通常是电极臂轴承磨损</b>，听到金属摩擦声要提前换（维修班经验）。<br>'
+          + '<span class="faint">⚠️ 这三条属「过程规则」：不改变焊点判定结论，但改变你的取证方式。'
+          + '写进交付物时必须注明「口头来源」，不能当受控文件引用。</span>',
       kw: ['口头规则', '口头', '老师傅', '老质检', '不成文', '潜规则', '没写进文件', '从未写进',
            '返修2次', '返修两次', '返修2次以上', '报班组长', '异响', '电极臂', '轴承磨损', '加严'] },
     { id: 'B3', kind: 'text', name: '考核表之外还有谁在算账（质量成本口径）',
-      text: '<b>财务人员</b>「我们现在只统计废品损失、返工工时、客户索赔和停线罚款。返工只记了多少小时，没有工时单价。报废记录里也看不出，哪些零件本来是合格的。」<br>'
-          + '<b>质量部同事</b>「把合格品误判为废品的损失，目前没有专人统计，也没有单独的会计科目。有人估计过杀率大约在 1% 到 1.5% 之间，但大家还没就怎么算达成一致。管理层要求我们第三季度拿出统一方案。」<br>'
-          + '<span class="faint">请对照 A 组第 ③ 份质量成本表，写明你估算损失时采用的假设和计算方法。</span>',
+      text: '<b>答案：没有人。</b><br>'
+          + '· 财务口径只有四项：废品损失、返工工时、客户索赔、停线罚款（见 A 组 ③ 质量成本表）。<br>'
+          + '· <b>「过杀」（把好件判成不合格 / 判废）造成的损失没有科目、没有责任人、没有统计口径</b>；'
+          + '返工只记工时、没有单价，折不成金额；报废件里哪几件本来是好件，目前没有字段能区分。<br>'
+          + '· 质量部内部讨论过（有人给过 1–1.5% 的量级感），<b>但未形成结论</b>；管理评审要求 Q3 提出统一方案。<br>'
+          + '<span class="faint">⚠️ 平台不替你算这笔账 —— 要你自己按 A 组材料算出来，并写清口径与假设。</span>',
       kw: ['过杀', '误判', '误判报废', '判废', '报废损失', '没人统计', '无人负责', '谁在算',
            '别的账', '没人算', '成本口径', '损失', '财务'] },
     { id: 'B4', kind: 'text', name: '改造窗口的准确时段',
-      text: '「我们只能利用春节和国庆的计划停机时间改造生产线，每次最多 72 小时。春节这次从 2 月 13 日零点到 2 月 16 日零点，国庆这次从 10 月 1 日到 10 月 4 日。要是想改时间，得先报总经理批准。」',
+      text: '<b>每年 2 次、每次 ≤ 72 小时</b>（产线不能停）：<br>'
+          + '· 春节：2/13 00:00 – 2/16 00:00<br>· 国庆：10/1 – 10/4<br>'
+          + '改期须<b>总经理批准</b>。<span class="faint">你的方案落地时段必须落在这两个窗口之内。</span>',
       kw: ['改造窗口', '窗口', '停机', '停产', '产线不能停', '时段', '春节', '国庆', '假期',
            '几天', '多长时间'] },
     { id: 'B5', kind: 'file', name: '《不合格品控制程序》（D/0 版 · 现行）',
@@ -1688,7 +1773,7 @@
     var d = new Date();
     var pad = function (n) { return (n < 10 ? '0' : '') + n; };
     a.push({ t: pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()),
-             r: currentRound(),   /* 记站号 —— 开班前的自测记录才能与正式课堂的记录分开看 */
+             r: currentRound(),   /* 记回合号 —— 开班前的自测记录才能与正式课堂的记录分开看 */
              ask: q, result: res, item: itemName });
     c5LogWrite(a);
     c5RenderLog();
@@ -1816,10 +1901,10 @@
   function boot() {
     applyCase();           /* ⚠️ 必须最先 —— 后面几屏的渲染都读当前案例 */
     buildCase05Claim();    /* B 组申领台（问才给）：只挂监听，不泄露材料清单 */
-    syncChrome();          /* 骨架文案先对齐本站,再渲染进度(否则会闪一下 S1) */
+    syncChrome();          /* 骨架文案先对齐当前回合,再渲染进度(否则会闪一下 S1) */
     startClock();          /* 倒计时按 published_at + 时限真算(C112;未设时限则显示未设时限) */
     buildRoundForm();      /* ⚠️ 必须在 bindForm() 之前 —— bindForm 只扫已存在的 .fieldset */
-    renderNpc();           /* ④ 甲方质询预演:题面与依据都随本站换(P8 学员侧) */
+    renderNpc();           /* ④ 甲方质询预演:题面与依据都随回合换(P8 学员侧) */
     renderItemList();      /* 清单与表单同源,避免「清单 10 项 / 表单 7 项」自相矛盾 */
     renderProgress();
     buildStatusBar();
@@ -1827,7 +1912,7 @@
     buildResult();
     buildClaimShare();     /* 📣 全班申领情况 —— 独立渲染，不依赖讲师是否已回传成绩 */
     console.log('[fde] 学员端交互层已加载 · core v' + F.VERSION
-                + ' · 本站 ' + currentRound() + '/' + (roundKey() || '—'));
+                + ' · 回合 ' + currentRound() + '/' + (roundKey() || '—'));
   }
   if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', boot); }
   else { boot(); }
