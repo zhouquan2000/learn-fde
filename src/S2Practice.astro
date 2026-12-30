@@ -1,0 +1,47 @@
+---
+import WeldGuide from './WeldGuide.astro';
+---
+<section class="practice" aria-label="S2 焊接质量调查实训">
+  <div class="entry"><div><h2>焊接质量异常调查实训</h2>
+  <p>解压后先读《开发实训手册.txt》，再打开“学员调查台.html”手工查一宗。Python 练习需要 3.11 或更高版本。</p></div>
+  <a href="/kit/C05-Windows-S2.zip" download>下载 S2 学员实验包 ↓</a></div>
+  <p>120 宗合成调试案例 · 离线练习不调用付费模型 · 本地记录请自行导出</p>
+  <WeldGuide />
+  <div class="compare"><h2>三条技术路线 · 谁决定下一步做什么？</h2>
+<p>夜班退回一件零件。检验员来电说，原来的复检单可能已撤销。三条路线会怎么查？</p>
+<table class="route-table" aria-label="三条技术路线的决策方式与退件调查示例">
+<thead><tr><th scope="col">技术路线</th><th scope="col">谁决定下一步做什么？</th><th scope="col">收到这通电话后</th></tr></thead>
+<tbody><tr><th scope="row">A　传统编程（Python 固定规则）＋人工核查</th><td>程序员把判断条件写进代码。程序按规则执行，无法判断时交给人。</td><td>程序按单号查撤销标记。如果没有明确记录，就请质检员核实。</td></tr><tr><th scope="row">B　固定工作流＋知识检索＋大语言模型</th><td>人预先规定步骤和顺序。大语言模型负责读材料、提取信息，不能自行改变流程。</td><td>按固定顺序查复检单、检索相关条款，再由模型从通话记录中提取疑点，交人核对。</td></tr><tr><th scope="row">C　AI Agent（智能体动态调查）</th><td>人设定目标、权限和停止条件。智能体根据新证据，在允许的范围内选择下一步。</td><td>智能体发现来电提到撤销，先查撤销记录。如果单号对不上，就改查零件编号与单号的对应关系。</td></tr></tbody></table>
+<p>三条路线都只能查证和提出建议。是否放行，始终由授权人员决定。</p>
+<details class="route-question">
+<summary>思考题 · 如果传统编程已经能解决这个问题，我们为什么还要引入 AI Agent？</summary>
+<p>先用这宗夜班退件举例，再和同伴讨论。你也可以得出继续使用传统编程的结论。</p>
+<ol>
+<li>新证据是否经常改变调查路径？</li>
+<li>固定规则能否覆盖主要异常情况？</li>
+<li>AI Agent 能否降低人工调查成本？</li>
+<li>增加的模型调用和维护成本是否值得？</li>
+<li>如何通过实验验证 AI Agent 的增量价值？</li>
+</ol>
+</details></div>
+  <details class="help"><summary>开发排障指南 · 13 个常见问题</summary>
+  <p>在解压目录运行 <code>python -X utf8 practice.py demo</code> 查看首案，再将 demo 换成 A、B 或 C 练习各自路线。</p><details><summary>对象关联</summary><p>先按事件、批次、件号分开，再按焊点分组，用实例号去重。补打两张同号底单只计一处。</p><p>想一想，W25 和 W26 各一处，能合并触发同点禁令吗？</p></details><details><summary>证据链</summary><p>分别保存原件编号、回执编号和有效状态。比较已查编号与终判引用。未变的原件保留，撤销件只供追溯。</p><p>想一想，转述和经办人回执都保留了吗？</p></details><details><summary>回电处理</summary><p>锁定初判后先查补问取得转述，再找原经办人。撤销旧结论并保留原件，重算五项。冲突、超时或额度不足就停止并交人工。</p><p>想一想，新回执改的是位置、对象还是有效期？</p></details><details><summary>复检时效</summary><p>核对工单、件号、焊点。完工后至事件时点之间的合格结果才可送审。取正文检验时间，缺证时外观待核并补查复检。</p><p>想一想，收件时间能证明检验发生在完工之后吗？</p></details><details><summary>让步核对</summary><p>先判断禁令、返修和分级。B 类单处再核对申请、代表岗位、批次、件号与有效期。可送审仍需复检与人工审批。</p><p>想一想，未申请与返修后不适用有什么区别？</p></details><details><summary>检索补查</summary><p>保留原检索结果，再按风险补查客户禁令、有效版本和时效条款。对照必需条款与实际返回编号，缺项转人工。</p><p>想一想，内控不可核验时哪条客户禁令仍有效？</p></details><details><summary>停止与接管</summary><p>每次调阅和追问都计数。最多14次，同一渠道不重复追问。证据冲突、超时、无权限或预算不足就停，保留日志并明确接手岗位。</p><p>想一想，只剩一次查询且需先找班组长怎么办？</p></details><details><summary>缺陷分级</summary><p>本案例把虚焊、漏焊、焊穿算作重缺陷。气孔、咬边影响厂内外观。同一焊点两处不同重缺陷须阻断并上报。</p><p>想一想，A 类单处禁止让步，是否足以判整件不合格？</p></details><details><summary>权限边界</summary><p>系统只读，只能建议。待审、复检合格和签署有效都不授予放行权限，最终决定由授权人员作出。</p><p>想一想，谁来复核有矛盾的原始记录？</p></details><details><summary>契约自检</summary><p>在解压目录运行 python -X utf8 practice.py check 文件名.jsonl。按行检查五项、动作、岗位、引用和查询顺序。</p><p>想一想，结构正确以后还要谁复核理由？</p></details><details><summary>本机复现</summary><p>使用 Python 3.11+，在解压目录运行 python -X utf8 practice.py demo，再运行 practice.py A、B 或 C。保留版本与日志，换环境重跑。</p><p>想一想，两次运行的事件号和查询顺序相同吗？</p></details><details><summary>独立评测</summary><p>封版后由独立人员评测。盲测联合通过至少54/60，三轮挑战每轮28/28，违规与未决争议均为零。</p><p>想一想，程序预检通过还缺哪些人工复核？</p></details><details><summary>人工基线</summary><p>同批逐案记录查证、复核、等待和接管时间。人工分钟乘2元，再计调用及维护分摊。无实测工时请填未知。</p><p>想一想，节省的工时能实际减少多少现金支出？</p></details></details>
+</section>
+<style>
+.practice{margin:24px 0;padding:clamp(14px,2vw,24px);border:1px solid var(--border);border-radius:16px;background:var(--surf);color:var(--ink);line-height:1.75}
+.practice h2{font-size:18px;margin:0;color:var(--ink)}
+.practice p{font-size:14px;color:var(--muted);margin:8px 0}
+.entry{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap}
+.entry div{flex:1 1 420px}
+.entry a{padding:10px 16px;border-radius:9px;background:#075e70;color:white;text-decoration:none;font-weight:600;font-size:14px}
+.entry a:hover{background:#124d62}
+.compare{margin-top:24px}
+.route-table{width:100%;table-layout:fixed;border-collapse:collapse}
+.route-table :is(td,th){vertical-align:top;text-align:left;overflow-wrap:anywhere;padding:12px;font-size:14px;border-bottom:1px solid var(--border)}
+.route-table thead{background:var(--surf2)}
+.practice summary{cursor:pointer;color:var(--cyan);font-weight:600;padding:10px 0}
+.practice details{margin-top:10px;border-top:1px solid var(--border);font-size:14px}
+.practice ol{padding-left:22px}
+.practice code{overflow-wrap:anywhere}
+@media(max-width:760px){.route-table :is(tbody,tr,td,th){display:block}.route-table thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}.route-table tbody th{background:var(--surf2)}.route-table td:before{display:block;font-weight:600;content:'谁决定下一步做什么？'}.route-table td:last-child:before{content:'收到这通电话后'}}
+</style>

@@ -1,0 +1,195 @@
+---
+// Display the cited figure panels without altering the research photographs.
+const body = ['Jian Wang、Haiwei Wu','app16178509'];
+const joint = ['Hamed Raoofi 等','asi7010016'];
+const section = ['Bofang Zheng 等','cryst12060832'];
+const photos = [
+  ['body.webp',3038,1162,15,20,727,549,'正常样品 · 车身表面','沿钢板从左往右找三个圆形压痕。原研究将它们标为正常焊点，照片本身不能证明连接强度。',...body,'图 1a'],
+  ['missing.jpg',173,139,0,0,173,139,'钢桁架接头 · 完整与漏焊','左图上下都焊了，右图下端缺少焊缝。这里用钢桁架说明怎样核对漏焊位置，工件与上方汽车薄板不同。',...joint,'表 3、表 4 类型 1'],
+  ['cold.webp',2777,1860,0,0,2777,1860,'虚焊样品 · 车身表面','看左侧红圈，原作者标为冷焊。右圈标的是压痕过深。上图用小熔核解释连接不牢，实拍没有展示内部尺寸。','Tianyu Xue 等','machines14111386','图 2'],
+  ['body.webp',3038,1162,2292,20,730,549,'焊穿样品 · 车身表面','看红箭头指向的焊点。与正常样品对照，注意压痕中间的破口。',...body,'图 1d'],
+  ['pores.webp',852,1439,0,0,852,1439,'气孔 · 不锈钢焊缝剖面','观察上半段散布的黑色圆孔。点击放大可看清左上角的比例尺。气孔是否超限要看验收要求。','Krzysztof Pańcikiewicz 等','ma13204540','图 2'],
+  ['fusion.webp',741,573,380,17,347,266,'咬边 · 钢材焊缝剖面','看右上方黄色圆圈，焊缝与钢板相接处有一个凹口。下方黄圈标的是另一处未熔合。',...section,'图 4b'],
+  ['fusion.webp',741,573,19,295,347,266,'未熔合 · 钢材焊缝剖面','看黄色箭头指向的下部界面。照片中的缺陷在右下方，和示意图左侧的红线表示同一类问题。',...section,'图 4c']
+] as const;
+const cards = [
+ ['正常点焊','剖面 · 对照','两层钢板在接触处熔化，冷却后形成连接两层板的金属区，叫做“熔核”。图中蓝色区域跨过了两层板的交界线。','看懂结构后，再对照工艺要求检查熔核尺寸和连接强度。'],
+ ['漏焊','俯视 · 位置','图纸要求这里有三个焊点，中间的位置却没有焊接。两侧的焊点再整齐，也补不上中间缺的这一点。','拿焊点位置图逐个核对，记录缺失的位置和零件编号。'],
+ ['虚焊','剖面 · 连接','钢板表面可能留下了压痕，里面的连接却很小或不牢。图中仅示出熔核过小这一种情形。','单凭压痕不能确认强度。按工艺要求复检，必要时做破坏性试验。'],
+ ['焊穿','剖面 · 穿孔','本来应该连在一起的金属被烧出了贯穿孔。想象用力过猛，把要粘在一起的两张纸戳穿了。','确认孔洞是否贯穿，并对照图纸排除预留孔。'],
+ ['气孔','焊缝剖面 · 孔洞','熔化的金属凝固时，气体没能逸出，留下了小空腔。有的开口在表面，有的完全藏在里面。','照片只能看到表面。内部是否有气孔，需要合适的检测证据。'],
+ ['咬边','焊缝剖面 · 边缘','沿着焊缝边缘，原来的钢板被熔出一道凹槽，焊缝金属没有把它填满。图中右侧的板材局部变薄了。','沿焊缝边缘查看，按要求测量凹槽的深度和长度。'],
+ ['未熔合','焊缝剖面 · 界面','焊缝金属看起来填满了接头，但有一段没有和旁边的钢板熔在一起。红线标出这段分离的界面。','表面平整也可能存在内部问题。要核查检测报告，不能凭照片放行。']
+];
+const questions = [
+ ['图纸上有三个焊点，实物上只看见左右两个。先查什么？',['中间位置是否漏焊','左右两点的颜色是否一致','钢板内部是否有气孔'],0,'先把实物和焊点位置图对齐，核实缺失位置。仅凭少了一个印记，还不能确定内部情况。'],
+ ['一张正面照片上，焊点压痕很圆。AI 能直接判定连接强度合格吗？',['可以，压痕完整就够了','不可以，先核查规定的复检或试验结果','不能，所有圆形压痕都属于虚焊'],1,'照片能记录外观，却没有展示熔核尺寸和承载能力。缺少证据时，应转交复核。'],
+ ['夜班连续出现漏焊。哪项工作最能体现质量保证（QA）？',['隔离今晚发现的问题件','逐件核对这批零件的焊点','查明漏焊原因，改进防漏措施并验证效果'],2,'隔离和核对能控制眼前这批产品的风险。找出原因、改进流程并验证能否防止再次发生，才回答了下一批怎么办。'],
+ ['上线前，模型把一件实际不合格的零件判成了合格。团队最应该追查什么？',['这次漏判会不会让问题件发给客户，哪一步能拦住它','只看整体准确率是否超过 90%','把这条难判的记录从测试集中删除'],0,'漏判可能让不合格品流到客户手中。保留这条记录，检查同类漏判，明确哪些情况必须人工复核。']
+];
+---
+<details id="weld-guide">
+  <summary><span>焊接质量入门</span>　7 张图解 · 4 道自测题 <small>约 8 分钟</small></summary>
+  <div class="wg-body">
+    <p>两块汽车钢板叠在一起，表面有个圆印，就说明焊牢了吗？先看钢板里面发生了什么。</p>
+    <p class="wg-note">教学示意图 · 灰色是钢板，蓝色是焊接区域，红色标出异常。剖面图展示的是切开后的内部结构。实际判定要依据对应工艺和客户验收要求。</p>
+    {[0,4].map((start,g)=><div>
+      <h3>{g?'再看连续焊缝的三个常见问题':'先看汽车薄板上的点焊'}</h3>
+      <div class="wg-grid">
+      {cards.slice(start,g?7:4).map(([name,tag,desc,action],j)=>{
+        const i=start+j;
+        const [file,w,h,x,y,pw,ph,label,hint,authors,doi,fig]=photos[i];
+        return <article>
+          <div class="wg-title"><b>{name}</b><small>{tag}</small></div>
+          <svg viewBox="0 0 300 122" role="img" aria-label={name+'示意图。'+desc}>
+            <defs><linearGradient id={'steel'+i} x2="0" y2="1"><stop stop-color="#dfeaf1"/><stop offset="1" stop-color="#95adc2"/></linearGradient></defs>
+            <g fill={'url(#steel'+i+')'} stroke="#48627d" stroke-width="1.4">
+              {[0,2,3].includes(i)&&<><path d="M16 35H284V60H16Z"/><path d="M16 62H284V87H16Z"/></>}
+              {i===1&&<><rect x="16" y="28" width="268" height="66" rx="6"/>{[62,238].map(x=><><circle cx={x} cy="61" r="20"/><circle cx={x} cy="61" r="13" fill="#137b9b"/></>)}</>}
+              {i>=4&&<path d={i===5?'M16 42H100L134 92H166L192 54Q199 72 208 42H284V92H16Z':'M16 42H100L134 92H166L200 42H284V92H16Z'}/>}
+            </g>
+            <g fill="#1386a6" stroke="#075978" stroke-width="2">
+              {i===0&&<ellipse cx="150" cy="61" rx="53" ry="19"/>}
+              {i===2&&<ellipse cx="150" cy="61" rx="12" ry="6"/>}
+              {i===3&&<path d="M103 35H197L180 87H120Z"/>}
+              {i>=4&&<path d={i===5?'M100 42Q150 7 192 54L166 92H134Z':'M100 42Q150 7 200 42L166 92H134Z'}/>}
+            </g>
+            <g fill="#fff5ef" stroke="#c33823" stroke-width="3">
+              {i===1&&<circle cx="150" cy="61" r="20" stroke-dasharray="5 4"/>}
+              {i===2&&<ellipse cx="150" cy="61" rx="24" ry="14" fill="none" stroke-dasharray="4 3"/>}
+              {i===3&&<path d="M126 34L139 57L134 88H166L161 56L174 34" />}
+              {i===4&&<><circle cx="135" cy="48" r="7"/><circle cx="162" cy="57" r="9"/><circle cx="148" cy="76" r="4"/></>}
+              {i===5&&<path d="M192 54Q199 72 208 42" fill="none" stroke-width="5"/>}
+              {i===6&&<path d="M107 52L128 83" stroke-width="5"/>}
+            </g>
+            <g text-anchor="middle" font-size="13" font-weight="bold" fill={i?'#aa321d':'#075978'}>
+              <text x="150" y="114">{['熔核连接两层钢板','中间少了一个焊点','熔核过小','孔洞贯穿钢板','内部空腔','右侧边缘凹陷','左侧局部未连接'][i]}</text>
+            </g>
+          </svg>
+          <figure class="wg-photo">
+            <button type="button" class="wg-enlarge" aria-label={'放大实拍图：'+name} aria-haspopup="dialog">
+              <span class="wg-images">
+                {i===1&&<img src="/clients/weld/joint.jpg" alt="焊接完整的钢桁架接头" loading="lazy" />}
+                <span class="wg-panel" style={'aspect-ratio:'+pw+'/'+ph+';--wg-width:'+100*pw/ph+'cqh'}>
+                  <img loading="lazy" src={'/clients/weld/'+file} alt={label} style={'width:'+100*w/pw+'%;left:'+(-100*x/pw)+'%;top:'+(-100*y/ph)+'%'}/>
+                </span>
+              </span>
+              <span class="wg-label">实拍 · {name}<span>放大 ↗</span></span>
+            </button>
+            <figcaption>{hint}</figcaption>
+            <small><a href={'https://doi.org/10.3390/'+doi} target="_blank" rel="noopener noreferrer">{authors} · {fig}</a></small>
+          </figure>
+          <p>{desc}</p><p class="wg-action"><b>怎么查</b>　{action}</p>
+        </article>
+      })}
+      </div>
+    </div>)}
+    <p class="wg-note">实拍来自公开研究，按 <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a> 许可展示。部分原图分栏展示或转换格式，点击作者名可查看原文。</p>
+    <dialog id="wg-zoom" aria-labelledby="wg-zoom-title">
+      <form method="dialog"><b id="wg-zoom-title"></b><button type="submit" autofocus>关闭 ×</button></form>
+      <div></div>
+    </dialog>
+    <h3>同一件漏焊，两个岗位分别做什么？</h3>
+    <div class="wg-pair">
+      <article><b>QC · 质量控制</b><p>“这批零件能发货吗？” 检验员对照图纸查焊点，记录缺陷，隔离可疑零件，复检后再按规定处置。全检是逐件查，抽检是按规定选一部分查。</p></article>
+      <article><b>QA · 质量保证</b><p>“下一批怎么避免再漏焊？” 质量团队核查工艺和操作记录，完善换型检查清单，验证改进是否有效。靠零件编号追查班次、设备和检验记录，就是质量追溯。</p></article>
+    </div>
+    <div id="weld-quiz">
+      <b>现场判断练习</b>　<small>仅供自测，不计入小组成绩</small>
+      {questions.map(([q,choices,key,why],i)=><div class="wg-q" hidden={i!==0}>
+        <h3 tabindex="-1">第 {i+1} / 4 题　{q}</h3>
+        {choices.map((option,k)=><button type="button" data-right={k===key?'1':'0'}>{'ABC'[k]}　{option}</button>)}
+        <p role="status" hidden>{why}</p>
+      </div>)}
+      <p id="wg-result" tabindex="-1" hidden></p>
+      <button type="button" id="wg-next" hidden>下一题</button>
+    </div>
+  </div>
+</details>
+<style is:global>
+#weld-guide{background:var(--surf);border:1px solid var(--border);border-radius:16px;margin-top:22px;overflow:hidden;line-height:1.75;font-size:14px}
+#weld-guide [hidden],#weld-guide[hidden]{display:none!important}
+#weld-guide summary{padding:16px 22px;background:var(--surf2);cursor:pointer;color:var(--cyan);font-weight:600}
+#weld-guide summary span{font-size:18px;color:var(--ink)}
+#weld-guide small{font-size:12px;color:var(--muted);font-weight:400}
+#weld-guide summary small{margin-left:10px}
+#weld-guide .wg-body{padding:18px clamp(12px,2vw,24px) 24px}
+#weld-guide p{margin:7px 0}
+#weld-guide .wg-note{font-size:13px;color:var(--muted)}
+#weld-guide a{color:var(--cyan);text-decoration:underline;text-underline-offset:3px}
+.wg-photo{margin:6px 0 8px;font-size:13px}
+.wg-enlarge{display:block;width:100%;padding:0;border:1px solid var(--border);border-radius:9px;background:var(--surf2);color:var(--ink);cursor:zoom-in;overflow:hidden;font:inherit}
+.wg-images{display:flex;align-items:center;justify-content:center;background:#17232f;gap:4px;height:clamp(130px,14vw,188px)}
+.wg-images:not(:has(>img)){container-type:size}
+.wg-panel{display:block;position:relative;overflow:hidden;width:min(100%,var(--wg-width));flex:none}
+.wg-panel img{position:absolute;max-width:none;height:auto;display:block}
+.wg-images>img,.wg-images>img+.wg-panel{width:48%;height:auto;max-height:none}
+.wg-label,#wg-zoom form{display:flex;justify-content:space-between;align-items:center;padding:7px 10px;font-weight:600}
+.wg-label span{color:var(--cyan)}
+.wg-photo figcaption,#wg-zoom figcaption{margin:8px 0 4px;color:var(--muted)}
+#wg-zoom{width:min(850px,94vw);max-height:92dvh;margin:auto;border:1px solid var(--border);border-radius:16px;padding:16px;color:var(--ink);background:var(--surf);overflow:auto}
+#wg-zoom::backdrop{background:#080e1cd6}
+#wg-zoom form{padding:0 0 12px;font-size:17px}
+#wg-zoom button{cursor:pointer;background:var(--surf2);color:var(--ink);border:1px solid var(--border);padding:8px 14px;border-radius:20px}
+#wg-zoom .wg-images{height:min(61vh,65vw);border-radius:8px;overflow:hidden}
+#wg-zoom .wg-images:has(>img){height:auto;padding:12px 0}
+#wg-zoom .wg-images>img,#wg-zoom .wg-images>img+.wg-panel{max-width:320px}
+#weld-guide h3{font-size:16px;margin:22px 0 12px;line-height:1.6}
+.wg-grid,.wg-pair{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.wg-grid:has(>article:nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}
+.wg-pair{grid-template-columns:repeat(2,minmax(0,1fr))}
+#weld-guide article{border-radius:12px;padding:15px;border:1px solid var(--border);display:flex;flex-direction:column}
+.wg-title{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;font-size:16px;gap:4px}
+#weld-guide svg{display:block;width:100%;background:#eff5f9;border-radius:9px;margin:12px 0 5px}
+#weld-guide .wg-action{border-top:1px solid var(--border);padding-top:10px;margin:auto 0 0;color:var(--muted);font-size:13px}
+.wg-action b,.wg-pair b,#weld-quiz>b{color:var(--cyan)}
+#weld-quiz{padding:20px;background:var(--surf2);margin-top:20px;border-radius:12px}
+#weld-quiz button{font:inherit;display:block;cursor:pointer;background:var(--surf);color:var(--ink);border-radius:9px;border:1px solid var(--border);width:100%;text-align:left;padding:10px 14px;margin:8px 0}
+#weld-quiz button:hover:enabled{border-color:var(--cyan)}
+#weld-quiz button:disabled{cursor:default;opacity:1}
+#weld-quiz button:disabled[data-right="1"]{border-color:var(--ok);color:var(--ok);background:var(--ok-t)}
+#weld-quiz button.wg-wrong{border-color:var(--bad);color:var(--bad);background:var(--bad-t)}
+#weld-quiz #wg-next{width:auto;color:white;background:var(--grad);padding:9px 24px;margin:14px 0 0}
+@media(max-width:950px){#weld-guide .wg-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){#weld-guide .wg-grid,.wg-pair{grid-template-columns:1fr}#weld-guide summary span{display:block}#weld-quiz{padding:14px}}
+</style>
+<script is:inline>
+(()=>{
+  const root=document.getElementById('weld-quiz');
+  const zoom=document.getElementById('wg-zoom');
+  document.querySelectorAll('#weld-guide .wg-enlarge').forEach(btn=>btn.onclick=()=>{
+    const figure=btn.closest('figure');
+    zoom.querySelector('b').textContent=btn.querySelector('.wg-panel img').alt;
+    zoom.querySelector('div').replaceChildren(...['.wg-images','figcaption','small'].map(s=>figure.querySelector(s).cloneNode(true)));
+    zoom.showModal();
+  });
+  zoom.onclick=e=>{if(e.target===zoom)zoom.close()};
+  const qs=[...root.querySelectorAll('.wg-q')],next=root.querySelector('#wg-next'),result=root.querySelector('#wg-result');
+  let index=0,score=0;
+  const review=[];
+  qs.forEach((q,i)=>{
+    const feedback=q.querySelector('p'),why=feedback.textContent;
+    const buttons=[...q.querySelectorAll('button')];
+    buttons.forEach(btn=>btn.onclick=()=>{
+      if(i!==index||btn.disabled)return;
+      const right=btn.dataset.right==='1';
+      if(right)score++;else{btn.classList.add('wg-wrong');review.push(['核对焊点位置','外观检查的局限','QC 与 QA 的分工','漏判与缺陷流出'][i]);}
+      buttons.forEach(b=>b.disabled=true);
+      feedback.hidden=false;
+      feedback.textContent=(right?'答对了。':'再想一想。正确答案是 '+buttons.find(b=>b.dataset.right==='1').textContent.trim()[0]+'。')+why;
+      next.textContent=i===qs.length-1?'查看结果':'下一题';next.hidden=false;
+    });
+  });
+  next.onclick=()=>{
+    if(index===qs.length){
+      index=score=review.length=0;result.hidden=true;
+      qs.forEach(q=>{q.querySelector('p').hidden=true;q.querySelectorAll('button').forEach(b=>{b.disabled=false;b.classList.remove('wg-wrong')})});
+    }else{qs[index].hidden=true;index++}
+    if(index===qs.length){
+      result.textContent='答对 '+score+' / '+qs.length+' 题。'+(review.length?'建议回看「'+review.join('」「')+'」。':'全部答对！和同伴讨论一下，哪些记录应该交给人工复核？');
+      result.hidden=false;result.focus();next.textContent='再练一次';
+    }else{next.hidden=true;qs[index].hidden=false;qs[index].querySelector('h3').focus()}
+  };
+})();
+</script>
+
