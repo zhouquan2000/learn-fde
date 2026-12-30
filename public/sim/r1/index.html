@@ -1,0 +1,242 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>四个项目，先查哪一个？ · LearnFDE</title><style>*{box-sizing:border-box}body{background:#eef3f5;color:#16304a;font:16px/1.75 "Microsoft YaHei",sans-serif;margin:0}main{max-width:990px;margin:auto;padding:28px 16px}header,section{background:white;padding:24px 30px;border-radius:14px;margin:0 0 16px}header{background:#112f49;color:white;border-top:6px solid #2ec4ad}h1{font-size:clamp(24px,4vw,34px);line-height:1.35;margin:10px 0}h2{font-size:21px;margin:0 0 12px;color:#075e61}h3{font-size:17px;margin:18px 0 4px}p{margin:8px 0}b,strong{color:#065e60}aside{padding:12px 16px;background:#e9f7f5;border-left:4px solid #107e79;margin:12px 0}table{width:100%;border-collapse:collapse;font-size:15px}td,th{padding:9px;border-bottom:1px solid #d6e2e6;text-align:left;vertical-align:top}th{background:#eaf1f6}td:first-child{font-weight:bold;min-width:82px}input,textarea,select,button{font:inherit;border:1px solid #9db7c2;border-radius:6px;padding:7px;max-width:100%}textarea{width:100%;display:block;min-height:74px}button{background:#066862;color:white;cursor:pointer;padding:9px 18px}label{display:block;margin:10px 0}input[type=checkbox]{width:18px;height:18px;vertical-align:middle}output{display:block;color:#983900;font-weight:bold}a{color:#026766} @media(max-width:650px){section,header{padding:14px}td,th{padding:5px;font-size:14px;overflow-wrap:anywhere}td:first-child{min-width:54px}}@media print{body{background:white;font-size:11pt}main,section,header{padding:0;color:black;background:white}button{display:none}h2,h3{break-after:avoid}tr,aside{break-inside:avoid}table{font-size:10pt}}body{background:#f2f5f8;font-size:16px}
+main{max-width:1020px}header span{float:right;color:#95e3d8}header{background:linear-gradient(110deg,#102944,#12495a)}
+section{border:1px solid #dfe6ee}h2{color:#143650}
+nav{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+nav a,summary{font-weight:bold;cursor:pointer;color:#086864}
+nav a{padding:7px 14px;border-radius:22px;background:#fff;text-decoration:none;border:1px solid #bfd6da}
+details{padding:10px 0}details section{margin:10px 0;padding:15px}
+label{font-weight:600}select,textarea,input:not([type=checkbox]){width:100%;display:block;margin-top:5px;color:#13304b;background:white;font-weight:400}
+input[type=file]{font-size:14px}button{margin:4px 5px 4px 0;font-weight:600}
+button:hover{background:#0e5352}button:disabled{opacity:.5;cursor:default}
+.secondary{background:#e6f3f2;color:#075e61;border-color:#c1e1de}.secondary:hover{background:#cee7e4}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px}
+.strip{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}
+small,.hint{color:#50647a;font-size:14px;font-weight:400}
+p,article,output{overflow-wrap:anywhere}article{white-space:pre-wrap;background:#f3f6f9;padding:12px;border-radius:8px}
+output{white-space:pre-line}.scroll{overflow:auto}#list .on{background:#173856;color:white}
+:focus-visible{outline:3px solid #b17809;outline-offset:2px}
+@media(max-width:680px){.grid{grid-template-columns:1fr}header span{display:block;float:none}main{padding:10px}td:first-child{min-width:44px}select{font-size:14px}}
+@media print{nav,.noprint{display:none}header{background:white;color:#102944}}
+</style></head><body><main><header>LearnFDE　/　S1 筛选用例　/　R1 <span>学员工作台　 /　 精工机械</span><h1>四个项目，先查哪一个？</h1>六组决策演练　 ·　 教学模拟　 ·　 北京时间</header><nav><a href="#reading">客户材料</a><a href="#choose">小组决策</a><a href="#reason">决策理由</a><a href="#send">交卷</a></nav>
+<section id="reading"><div class="strip"><h2>本轮任务</h2><b>周六 18:00 前交卷</b></div>
+给四个项目排序，选两次调查机会。每人先在飞书发建议、依据和顾虑，组长汇总后提交。周六 21:00 课堂公布结果。
+<aside><b>第一次接触这些词？</b>　基线就是现在的做法和结果。分母是算比例时用的总数。主键是用来对上同一件零件的编号。人工接管是工具停下后由谁继续查。受控放行要由有权人员签字。IQA 是独立找反例、核验证据的组员。</aside>
+<details><summary>按角色开始，每人先在飞书写建议、依据和顾虑</summary>
+<p>Echo 找到受影响的人和损失。两名 Echo 分别核实客户诉求与经济账。Delta 1 检查编号、原件和样本，Delta 2 走一遍流程，说明何时停下。Reuse Engineer 比较下一条产线的编号、设备、规则。IQA 提一个可能推翻建议的反例。</p>
+<p>组长写第二段时带入复用意见，第三段保留质疑与处理。讲师每轮可抽查两组发言，三轮覆盖全班。</p></details>
+<details open><summary>阅读客户来电、四个候选项目与角色分工</summary><section><h2>01　邱总只给了两次调查机会</h2>
+<p>“夜班说零件有问题，日报却是绿色。设备部说先管停机，财务又说报表每天都在返工。你们先查哪件事？我只能安排两次专项调查。”　——邱建平，分管制造与质量的副总经理（模拟来电）</p>
+<aside>本轮只选一个优先调查项目。给四个项目排出先后，选两项调查，写明什么发现会让你改主意。周六 18:00 前由组长在飞书提交一份文件。下节课公布调查回信。</aside>
+<p>第一站先判断问题值不值得做。后面依次要验证原型、受控投产、核实采纳与价值、决定能否复制。今天无需写代码，也没有获准上线。</p>
+</section><section><h2>02　看懂客户给的数字</h2>
+<table><tr><th>资料号</th><th>精工机械提供的资料</th><th>读数时要问什么</th></tr><tr><td>F1 规模</td><td>汽车零部件供应商，3,400 人、7 条产线、年产值 28 亿元。每年仅两次改造窗口，每次最多 72 小时。</td><td>调查能否先在产线外完成？</td></tr><tr><td>F2 质量</td><td>全厂一次合格率 94.3%，年废品与返工损失 6,200 万元。目检与抽检为主，每班 6 名质检员，档案列漏检率 2.1%。</td><td>损失中多少与目标焊点有关？谁统计的漏检，分母是什么？</td></tr><tr><td>F3 设备</td><td>218 台关键设备，63 台服役超过十年。全年非计划停机 340 小时，合同中有每小时 8 万元的停线罚款条款。</td><td>本厂停机造成客户停线了吗？财务实际付了多少？</td></tr><tr><td>F4 夜班</td><td>W62 的日报显示绿色，现场截图没有截全。W39 物流催装车，手头只有交接条。W38 检验链接打开为空白。</td><td>汇总、交接、报检和正式检验结论能否相互替代？</td></tr></table>
+<p>资料均为虚构教学案例。F1–F3 取自客户档案，F4 为现场情境。下表 P1–P4 是本轮新增的模拟小样本，不能直接外推全厂。</p>
+</section><section><h2>03　四项业务，四种不同的麻烦</h2>
+<table><tr><th>候选项目</th><th>一线材料</th><th>调查难点</th></tr><tr><td>A 焊接缺陷视觉自动识别</td><td>P1　质检员提供 200 张培训照片，其中 20 张标有缺陷。希望相机能帮夜班找漏检。</td><td>照片可能经过挑选。漏掉坏件和把好件判坏，后果各是什么？</td></tr><tr><td>B 关键设备预测性维护</td><td>P2　设备部选出某机型 12 次故障工单，希望提前预警，好让维修班赶到。</td><td>发生前多久能看出异常？正常运行时会不会也报警？</td></tr><tr><td>C 焊接质量异常调查及处置辅助</td><td>P3　抽查 20 宗夜班异常，8 宗需要跨系统查证。班长说找原件很费时。</td><td>哪些时间花在翻资料，哪些时间在等签字？</td></tr><tr><td>D 质量日报及成本分析自动化</td><td>P4　两名统计员合计每天花 90 分钟整理日报，每月按 22 个工作日估算。</td><td>多少时间能由自动化省下？不同班组对返工的定义是否一致？</td></tr></table>
+<aside>A 看零件有没有缺陷。C 查已有记录能否支持处置建议。D 汇总一批事件。无论选择哪个项目，系统都无权放行产品、改动设备或代替签字。</aside>
+</section><section><h2>04　做选择前，先学会三种判断</h2>
+<b>找到可比较的起点。</b> 把现在做法的耗时、出错次数或实际支出记下来，这就是基线。每次都写清对象、时间和分母。20 张缺陷照片占培训集的 10%，不能据此宣布产线缺陷率是 10%。
+<b>把损失和可追回的部分分开。</b> 例如另一家工厂每周整理工单 10 小时，脚本能省 40%，复核又要 1 小时，净释放 3 小时。工资没有变化时，财务还不能把它列为现金节约。
+<b>先找可能推翻自己的证据。</b> 假如监测系统提前 3 分钟报警，维修班需要 15 分钟赶到，单看报警准确率会遗漏什么？可以先比较现有报警和人工流程，再考虑是否要引入 AI。
+<p>自测　W38 页面空白，你能断定没有检验吗？把你想核对的原件、能提供原件的人和等待期间的安全措施各写一项。</p>
+</section><section><h2>05　飞书讨论怎么进行</h2>
+<table><tr><th>岗位</th><th>发言任务</th></tr><tr><td>Echo</td><td>说清谁最着急、谁能确认损失。T01 的 Echo 1 负责客户诉求，Echo 2 核算收益，其他组一人兼顾。</td></tr><tr><td>Delta 1</td><td>找一个不可信的数字或缺失的原始记录，说明怎样查证。</td></tr><tr><td>Delta 2</td><td>提出最简单的现有做法作对照，说明出错后谁接手。</td></tr><tr><td>Reuse Engineer</td><td>换一条产线，哪些步骤仍能用，哪些要重新配置？</td></tr><tr><td>IQA</td><td>举一个会让小组改选的反例，独立检查权限和安全边界。</td></tr></table>
+<p>每人先独立发言，再看其他意见。组长也要发言，建议由非 IQA 成员轮值。周四完成个人建议，周五比较分歧，周六核对后交卷。前两项是建议节奏。</p>
+<aside>【组号 · 姓名 · 角色】<br>我的建议：我倾向于哪一个选项？<br>我的依据：哪一项数据、证据或原理支持这个选择？<br>我的顾虑：这个决定可能产生什么风险？</aside>
+<p>示例（其他业务）　我建议先试工单去重。抽查 50 张工单有 9 张重复。我的顾虑是同一客户也可能报了两次不同的故障，所以要保留原件，请客服复核。</p>
+</section></details>
+<details><summary>计分规则　·　网站 70 分 ＋ 讲师 30 分</summary>
+信息局限 20、验证对照 10、价值判断 10、问题能否得到回答 10、异常处置 10、改判预案 10。讲师独立评阅三段话，各 10 分。选哪个项目、先补证或改选均无固定奖惩。越权操作或伪造证据退回，文字矛盾先复核。同分并列。</details></section>
+<section id="choose"><h2>01　组长与班级</h2>
+<details><summary>换电脑继续填写</summary><label>导入已下载的本组决策文件，将替换本页草稿<input id="import" type="file" accept=".json"></label><output id="loaded"></output></details>
+<form id="f"><div class="grid"><label>班级代码<input id="batch" placeholder="使用讲师给出的代码，如 体验01" required maxlength="24"></label><div id="teams"></div></div>
+<p id="saved" role="status">请先填写班级代码并选择小组。不同班组分别保存草稿。</p><fieldset id="groupWork" disabled style="border:0;margin:0;padding:0;min-width:0"><label>轮值组长<input id="lead" required maxlength="40"></label>
+<h2>02　给四个项目排序</h2>第 1 名为优先调查项目。每个名次只能用一次。改变第一名会清空验证计划和三段旧理由，先提示确认。
+<div class="grid" id="ranks"></div>
+<h3>各项目现有材料能支持哪项判断？</h3><div id="limits"></div>
+<h2>03　两次调查机会</h2>
+<div id="cards" class="grid"></div>
+<div id="dynamic"></div>
+<h2 id="reason">04　小组决策理由</h2>
+请引用材料，独立写出判断。只有标点或三段完全重复无法交卷，空泛回答会交讲师复核。每题建议 50–150 字，最多 600 字。请保留不同意见，写明需要补查的资料和负责人。
+<div id="reasons"></div>
+<label><input id="check" type="checkbox" required> 已核对全组飞书三项发言，确认选择与理由一致。</label>
+<aside id="send">点击下方按钮下载一份 JSON 决策文件。组长须将文件上传飞书指定收件处，下载后不会自动发送。截止前最后一份有效文件为准。</aside>
+<button type="submit">下载本组决策文件</button><button type="button" id="clear" class="secondary">清空当前草稿</button></fieldset><output aria-live="polite" id="msg"></output></form></section>
+</main><script>const D={"projects":["A 视觉质检","B 设备维护","C 异常调查","D 日报分析"],"measures":["与现行人工目检对照漏检和误判","对照报警提前量和到场耗时","与人工查单耗时或匹配正确率对照","对照现行整理与复核总人时"],"cards":["E1 财务对账","E2 数据抽查","E3 现场跟班","E4 跨线核对"],"qs":[["返工账能单列焊接吗","夜班照片有多少","换型是否改变照明","相机角度能沿用吗"],["实际计罚几小时","传感器能对齐几次故障","报警提前量够到场吗","采样间隔一致吗"],["加班能归因于查单吗","工件号能关联几宗","查找和等待各多久","跨线能沿用工件号吗"],["有报表加班支出吗","返工计数口径一致吗","复制粘贴占多久","模板和编码都通用吗"]],"signals":[["返工账不能单列","夜班照片不足 20 张","换型后照明需重验","跨线角度需重验"],["计罚无法归因到机型","不足半数能对齐","提前量短于到场耗时","跨线采样不一致"],["加班无法归因","直接关联不足一半","观察到等待长于查找","跨线主键不同"],["没有加班支出","返工计数口径不同","复制粘贴不足一半","编码不能沿用"]],"responses":[["先拆分账目","暂停承诺并补样","复验照明","重新标定相机","改查 D"],["核对事故编号","补查历史记录","先改查响应流程","统一采样周期","先限一个机型"],["核实加班原因","改查 D","追加跟班观察","限制为单线","暂缓跨线并补测"],["改用释放工时评价","统一计数口径","缩小自动化范围","先对齐编码","暂停跨线测算"]],"teacher":["为什么首选优于第二名？","两项调查如何合用，舍弃什么？","IQA 质疑及小组回应"],"limits":[["培训照可能偏向特定班次，需抽查夜班原件","培训照已有标注，可用缺陷占比估夜班发生率"],["故障工单缺正常时段，仍需核查误报和实际计罚","只要核对故障前的报警，就能估算正常时段的误报"],["跨系统查证的占比不能说明查找时间能减少多少","把跨系统查证占比作为预计可节约的工时比例"],["整理总时长含核对工作，须另查实际减少的支出","按整理总工时乘工资率估算每月实际少发的工资"]],"claims":[["先按班次复核漏检和误判，分拆目标焊点返工账","先用培训集命中率乘全厂返工损失，作为试点节约额"],["按事故编号核对实付罚款，再估计预警可避免的部分","按全年停机和合同单价，将 2720 万元计为预计节约"],["逐宗分开量查找与等签字的时间，再估算可节约部分","先把查找与等待时间合并计入检索工具可节约的工时"],["先扣除复核用时，另据加班单判断能否减少支出","用每月 33 人时乘工资，列为自动化后每月支出降幅"]]};
+const $=id=>document.getElementById(id)
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
+const ids=Array.from({length:6},(_,i)=>'T0'+(i+1))
+const steps=['只读回放历史记录','现场旁观并人工计时','先补齐授权和资料再查']
+const stops=['未明确何时停止','暂停，接手人待定','停止并由指定岗位接手','越权放行或写入设备']
+const roles=['当班质检员','设备班长','统计主管','质量主管','信息部门负责人']
+const keys=['为什么优先查第一名而非第二名？请引用材料。','两项调查怎样合用？没查什么？换一条产线还要核实什么？','IQA 或其他成员提出了什么风险？小组采纳了吗？请说明原因与行动。']
+const schema='LearnFDE.S1.R1.1'
+const validBatch=s=>typeof s==='string'&&/^[a-zA-Z0-9_\-\u4e00-\u9fff]{1,24}$/.test(s)
+const array=(v,n,fn)=>Array.isArray(v)&&v.length===n&&v.every(fn)
+const num=(x,a,b)=>Number.isInteger(x)&&x>=a&&x<=b
+const uniq=(a,n)=>array(a,n,x=>num(x,0,3))&&new Set(a).size===n
+const okText=(s,max)=>typeof s==='string'&&s.trim().length>0&&s.length<=max
+function quality(text){
+ const clean=text.map(t=>t.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu,''))
+ if(clean.some(t=>!t))return '理由不能只有空格、符号或标点，请补充具体判断。'
+ if(new Set(clean).size===1)return '三段理由重复，请分别回答选择、取舍和异议。'
+ return ''
+}
+function flag(text){
+ return text.some(t=>/^(?:全组同意|一致通过|无异议|无意见|都同意|同上|暂无|[A-D]最好|没意见|同意|无)$/i.test(t.replace(/[\s\p{P}]/gu,'')))
+}
+function version(z){
+ return z.batch+' / '+z.team+' · '+z.lead+' · '+D.projects[z.p]+' · '+z.e.map(i=>'E'+(i+1)).join('+')+' · '+(z.revision?'V'+z.revision:'旧版')+' · '+new Date(z.time).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai'})
+}
+function validate(z){
+ if(!z||z.schema!==schema||!ids.includes(z.team)||!validBatch(z.batch)||!okText(z.lead,40)||!z.confirmed||z.confirmed!==true)throw Error('班级、小组、版本或确认信息不完整')
+ if(!uniq(z.order,4)||z.p!==z.order[0]||!uniq(z.e,2)||!uniq(z.q,2))throw Error('项目须排满四个名次，调查和问题须各选两项且不重复')
+ if(!array(z.l,4,x=>num(x,0,2))||!num(z.base,-1,3)||!num(z.claim,0,2)||!num(z.step,0,2)||!num(z.stop,0,3)||!num(z.tr,0,4)||!num(z.plan,0,2)||(z.stop===2&&!num(z.role,0,roles.length-1))||!array(z.text,3,v=>okText(v,600)))throw Error('请检查决策、接手岗位和三段理由')
+ if(typeof z.time!=='string'||!Number.isFinite(Date.parse(z.time))||z.time.length>35)throw Error('文件生成时间无效')
+ if(z.revision!==undefined&&!num(z.revision,1,999999))throw Error('版本号无效')
+ const issue=quality(z.text)
+ if(issue)throw Error(issue)
+ return z
+}
+function trigger(p,tr){return tr===4?D.signals[p][2]+'且'+D.signals[p][3]:D.signals[p][tr]}
+function planText(z){return ['行动未定','先补证，暂不下结论',D.responses[z.p][z.tr]][z.plan]}
+function download(name,s,html=false){
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(new Blob([html?s:JSON.stringify(s,null,2)],{type:html?'text/html;charset=utf-8':'application/json'}))
+ a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+}
+async function loadFile(file){
+ if(!file||file.size>1500000)throw Error('请选择小于 1.5 MB 的文件')
+ try{return JSON.parse((await file.text()).replace(/^\uFEFF/,''))}catch{throw Error('无法读取，请选择本轮导出的 JSON 文件')}
+}
+function save(key,data){try{localStorage.setItem(key,JSON.stringify(data));return true}catch{return false}}
+function restore(key){try{return JSON.parse(localStorage.getItem(key))}catch{return null}}
+
+let scope='',positions=[],revision=0,lastRanks=[]
+function preparePositions(){
+ // Five scored choices carry 5,5,5,5,10 points. Balance all three positions.
+ let seed=17
+ for(const c of scope)seed=(Math.imul(seed,31)+c.charCodeAt(0))>>>0
+ const pick=n=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return (seed>>>12)%n}
+ const shuffle=a=>{for(let i=a.length-1;i>0;i--){let j=pick(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+ const [a,b,c]=shuffle([0,1,2])
+ positions=[...shuffle([a,b,a,b]),c].map(pos=>{const list=shuffle([0,2]);list.splice(pos,0,1);return list})
+}
+function sel(id,label,items,offset=0){
+ const options=items.map((s,i)=>'<option value="'+(i+offset)+'">'+esc(s)+'</option>')
+ const slot=id==='claim'?4:/^l[0-3]$/.test(id)?+id[1]:-1
+ if(slot>=0){const order=positions[slot].map(i=>options[i]);options.splice(0,3,...order)}
+ else if(['q0','q1','tr','plan','stop','base'].includes(id)){
+  const k=Array.from(scope+id).reduce((t,c)=>(t*33+c.charCodeAt(0))>>>0,13)
+  options.push(...options.splice(0,k%options.length))
+ }
+ return '<label>'+label+'<select required id="'+id+'"><option value="">请选择</option>'+options.join('')+'</select></label>'
+}
+const n=id=>$(id).value===''?null:Number($(id).value)
+const values=(key,len)=>Array.from({length:len},(_,i)=>n(key+i))
+$('teams').innerHTML=sel('team','小组',ids)
+$('ranks').innerHTML=D.projects.map((x,i)=>sel('r'+i,x,['第 1 名','第 2 名','第 3 名','第 4 名'])).join('')
+function makeLimits(){preparePositions();$('limits').innerHTML=D.projects.map((x,i)=>sel('l'+i,x,['尚不能说明',...D.limits[i]])).join('')}
+$('cards').innerHTML=[0,1].map(i=>sel('e'+i,'调查 '+(i+1),D.cards)).join('')
+$('reasons').innerHTML=keys.map((v,i)=>'<label>'+(i+1)+'　'+v+'<textarea maxlength="600" rows="3" required id="t'+i+'"></textarea></label>').join('')
+let current=-1
+function dynamic(){
+ const ranks=values('r',4),p=ranks.indexOf(0)
+ if(current===p)return
+ current=p
+ if(p<0){$('dynamic').innerHTML='排出第一名后填写验证计划。';return}
+ $('dynamic').innerHTML='<h3>首选　'+D.projects[p]+'</h3>'+sel('base','用什么作验证对照？',['尚未约定',...D.measures],-1)+sel('claim','向客户说明价值',['暂未判断',...D.claims[p]])+
+ [0,1].map(i=>sel('q'+i,'希望解决的问题 '+(i+1),D.qs[p])).join('')+
+ sel('step','第一步行动',steps)+sel('stop','发现记录冲突或权限不足时',stops)+
+ '<div id="person">'+sel('role','由谁接手核查？',roles)+'</div>'+sel('tr','什么发现会改变计划？',[...D.signals[p],trigger(p,4)])+'<div id="action"></div>'
+ person();action()
+}
+function person(){if(!$('stop'))return;$('person').hidden=$('role').disabled=n('stop')!==2}
+function action(){if(!$('tr'))return;const tr=n('tr');$('action').innerHTML=tr===null?'':sel('plan','条件成立后如何处理？',['行动未定','先补证，暂不下结论',D.responses[current][tr]])}
+function snapshot(){
+ const v=Object.fromEntries([...$('groupWork').querySelectorAll('select,input,textarea')].map(el=>[el.id,el.type==='checkbox'?el.checked:el.value]))
+ return {...v,revision}
+}
+function stash(){
+ if(!scope)return
+ $('saved').textContent=save(scope,snapshot())?'本组草稿已自动保存。共用电脑离开前请清空。':'无法保存草稿，请勿刷新。'
+}
+function fill(v){
+ makeLimits();current=-2;revision=v.revision||0
+ $('lead').value=v.lead||''
+ for(const k of ['r0','r1','r2','r3','e0','e1','t0','t1','t2'])$(k).value=v[k]??''
+ dynamic()
+ const put=k=>{if($(k)&&v[k]!=null)$(k).value=String(v[k])}
+ put('tr');action()
+ Object.keys(v).filter(k=>k!=='check'&&k!=='revision').forEach(put)
+ person();$('check').checked=false;lastRanks=values('r',4)
+ $('msg').textContent=$('loaded').textContent=''
+}
+function key(){
+ const b=$('batch').value.trim(),t=n('team')
+ return validBatch(b)&&t!==null?schema+'.draft.'+b+'.'+ids[t]:''
+}
+function switchGroup(){
+ const next=key()
+ if(next===scope)return
+ scope=next
+ const v=scope&&restore(scope)
+ fill(v||{});$('groupWork').disabled=!scope
+ $('saved').textContent=!scope?'请先填写有效班级代码并选择小组。':(v?'已恢复该班组的本机草稿，请核对。':'新班组，已切换到空白决策单。')
+}
+fill({})
+$('f').addEventListener('input',e=>{
+ $('msg').textContent=''
+ if(['batch','team'].includes(e.target.id)){
+  if(scope!==key())$('groupWork').disabled=true
+  return
+ }
+ if(e.target.id!=='check')$('check').checked=false
+ if(e.target.matches('textarea,input[type=text],#lead'))stash()
+})
+$('f').onchange=e=>{
+ const k=e.target.id
+ if(k==='batch'||k==='team'){switchGroup();$('groupWork').disabled=!scope;return}
+ if(/^r[0-3]$/.test(k)){
+  if(current>=0&&current!==values('r',4).indexOf(0)){
+   if(!confirm('更换首选将清空验证计划、调查问题和三段理由。保留两张调查卡，请重新核对。继续吗？')){
+    lastRanks.forEach((v,i)=>$('r'+i).value=v??'');return
+   }
+   for(let i=0;i<3;i++)$('t'+i).value=''
+  }
+  dynamic();lastRanks=values('r',4)
+ }
+ if(k==='tr')action();if(k==='stop')person()
+ if(k!=='check')$('check').checked=false
+ stash()
+}
+$('clear').onclick=()=>{if(confirm('清空本机当前班组草稿？已下载的文件会保留。')){
+ fill({revision});stash()
+}}
+$('import').onchange=async e=>{
+ try{const z=validate(await loadFile(e.target.files[0]))
+ if(!confirm('用 '+z.batch+' / '+z.team+' 的决策替换本页草稿？'))return
+ $('batch').value=z.batch;$('team').value=ids.indexOf(z.team);switchGroup()
+ const v={lead:z.lead,revision:Math.max(revision,z.revision||0)}
+ for(const k of ['base','claim','step','stop','role','tr','plan'])v[k]=z[k]
+ for(const k of ['l','q','e'])z[k].forEach((x,i)=>v[k+i]=x)
+ z.order.forEach((x,i)=>v['r'+x]=i);z.text.forEach((x,i)=>v['t'+i]=x)
+ fill(v);stash();$('msg').textContent='';$('loaded').textContent='已导入，请重新核对题意、选择与三段理由。'
+ }catch(err){$('loaded').textContent=err.message}finally{e.target.value=''}
+}
+$('f').onsubmit=e=>{
+ e.preventDefault()
+ try{
+ const r=values('r',4),batch=$('batch').value.trim()
+ if(!scope||key()!==scope||$('groupWork').disabled)throw Error('请重新核对班组。')
+ if(!validBatch(batch))throw Error('班级代码限 1–24 个汉字、字母、数字、短横线或下划线。')
+ if(!uniq(r,4))throw Error('请将四个名次各用一次。')
+ const z=validate({schema,revision:revision+1,batch,team:ids[n('team')],lead:$('lead').value.trim(),order:[0,1,2,3].map(x=>r.indexOf(x)),p:current,l:values('l',4),e:values('e',2),q:values('q',2),base:n('base'),claim:n('claim'),step:n('step'),stop:n('stop'),role:n('stop')===2?n('role'):null,tr:n('tr'),plan:n('plan'),text:[0,1,2].map(i=>$('t'+i).value.trim()),confirmed:$('check').checked,time:new Date().toISOString()})
+ if(!confirm('请核对本次交卷（北京时间）\n'+version(z)+'\n项目顺序　'+z.order.map(i=>D.projects[i]).join(' › ')+'\n'+(flag(z.text)?'部分理由较笼统，交卷后需讲师复核。':'')+'确认下载后，请上传飞书。'))return
+ download(batch+'-S1-R1-'+z.team+'-V'+z.revision+'.json',z)
+ revision=z.revision;stash()
+ $('msg').textContent='已请求下载 '+z.team+' 决策文件。请检查下载目录并上传飞书。'
+ }catch(err){$('msg').textContent=err.message}
+}
+</script></body></html>

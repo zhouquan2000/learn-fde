@@ -1,0 +1,223 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>五站决策课堂 · LearnFDE</title><style>*{box-sizing:border-box}body{margin:0;background:#edf3f5;color:#16344a;font:16px/1.75 "Microsoft YaHei",sans-serif}main{max-width:1040px;margin:auto;padding:24px 16px}header,section{border-radius:16px;padding:clamp(16px,3vw,32px);background:white;border:1px solid #d9e4e9;margin-bottom:16px}header{background:#102f47;color:white;border-top:6px solid #27baa5}header small{color:#a4e6dd}h1,h2,h3,p{margin:6px 0 12px}h1{font-size:clamp(26px,4vw,38px)}h2,h3,a,b,summary,legend{color:#075e60}h3{font-size:18px;margin-top:20px}small,footer{color:#486271}details,fieldset{margin:14px 0;border:1px solid #d2dfe6;border-radius:10px;padding:12px;min-width:0}summary,legend{font-weight:bold;cursor:pointer}aside{margin:14px 0;padding:14px;background:#e5f6f2;border-left:4px solid #098174}.warn{background:#fff6e8;border-color:#b96416}.grid,.two,nav{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:repeat(4,1fr)}.grid>div{background:#f0f5f8;padding:10px;border-radius:10px}nav{grid-template-columns:repeat(5,1fr)}button,input,textarea,select,.go{font:inherit;max-width:100%;padding:7px 11px;border-radius:8px;border:1px solid #b8ccd7;background:white;color:inherit}button,.go{display:inline-block;background:#076960;color:white;border:none;cursor:pointer;text-decoration:none}button.light{background:#eaf2f6;color:#164262}button:disabled{opacity:.55;cursor:default}button:enabled:hover,.go:hover{background:#133e58;color:white}label.option{display:block;padding:7px;cursor:pointer}label:has(:checked){background:#e8f6f4}textarea{display:block;width:100%;min-height:94px;margin:6px 0 18px}input[type=radio],input[type=checkbox]{accent-color:#076960;width:18px;height:18px;vertical-align:middle}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;padding:10px;border-bottom:1px solid #dbe5eb;min-width:85px;vertical-align:top}th{background:#edf4f7}output{color:#98441a}section{overflow-wrap:anywhere}footer{text-align:center;padding:16px} @media(max-width:800px){nav,.grid{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}main{padding:10px}nav button{font-size:14px}table{min-width:510px}}@media print{button,nav,input,footer{display:none}section,header{background:white;color:black;padding:4px}.scroll{overflow:visible}tr{break-inside:avoid}}
+</style><body><main><header><small>LearnFDE　 /　精工机械　 ·　模拟训练</small><h1>五站决策课堂</h1><p>五周　/　十次线上课　/　九轮小组决策</p></header><script>if(location.protocol!=='file:'){let p;try{p=JSON.parse(localStorage.getItem('fde.auth.student'))}catch{}if(!p?.account||!p.team)location.replace('/login/?next=%2Fsim%2Fcourse%2F')}</script>
+<section><a href="/sim/" id="home">← 原模拟课堂</a>
+<h2>第一次上课？从第 1 课开始</h2>
+<p>课上读案例、看演示、复盘。课后每人发言，组长在截止前把一份 JSON 文件发给讲师。下一次上课导入讲师发的全班战报，就能接着学。无需安装软件或配置模型。</p>
+<details><summary>飞书发言模板与岗位分工</summary>
+<p>每人每轮都要发言，组长也一样。T01 六人分设两位 Echo，其余组由一位 Echo 兼顾两项。IQA 独立审核，建议其他成员轮任组长。</p>
+<aside>我的建议：我倾向于哪一个选项？<br>我的依据：哪一项数据、证据或原理支持这个选择？<br>我的顾虑：这个决定可能产生什么风险？</aside>
+<div id="roles"></div></details>
+<details><summary>如何计分与验收</summary><p>第一轮按原决策单评分。其后每轮四项判断 20＋20＋15＋15 分，三段理由各 0、5、10 分。完整回答需比较方案并引用证据、解释资源取舍与复用、回应独立异议并安排接手。部分回答得 5 分，缺失或无关得 0 分。按九轮累计分排名，同分并列。飞书收件时间为准，逾期、缺交或退回不计本轮分。</p>
+<p>项目预算 30 万、100 个模拟工作日，另看客户信任、数据准备、技术验证、持续采纳和业务价值。预算同时列投入与余额。项目暂停可从下一课统一案例接续，原结果保留。越权放行在第六轮导致累计归零、退出参排。所有正式放行须由授权人决定。</p></details>
+<details><summary>新手词典与文件帮助</summary><p>API 是系统之间约定的交互接口。大语言模型能处理文字，也可能读错。RAG 先检索资料再交给模型作答，务必核查原文及版本。智能体在授权范围内动态选择工具。盲测使用开发者未见过的案例。回退指关闭新方案、恢复原有流程。</p><p>每次打开请重新导入最新战报。换电脑先选对组别，再导入战报，在决策区载入自己的本轮决策单。只有本机草稿无法跨电脑。修改重交注明版次，请讲师确认收件。</p></details>
+</section>
+<section><div class="two"><label>我的小组　<select id="team"></select></label><label>导入全班战报　<input type="file" id="report" accept=".json"></label></div><p id="group" role="status"></p><nav id="nav"></nav></section>
+<div id="work"></div><footer>LearnFDE　·　仅用于教学。所有客户、成本与结果均为模拟。<br>静态课堂不会自动收卷。请保留文件，避免在共用电脑输入真实姓名。</footer></main><script>// 讲师用教学参数；无真实客户数据。费用为万元，工期为累计模拟工作日。
+const rounds=[
+ ['S1','R1 调查','财务＋数据','财务＋现场','财务＋跨线','数据＋现场','数据＋跨线','现场＋跨线'],
+ ['S1','R2 立项','只约定释放工时','同时核准现金口径','暂缓，先核现场再立项','停止本项目'],
+ ['S2','R3 原型','单线快速验证','单线完整核验','完整核验＋可配置接口'],
+ ['S2','R4 验收','按证据验收，失败则修复复测','未达标就暂停','忽略失败要求上线'],
+ ['S3','R5 投产准备','最小值守＋基本回退','增加夜班联合演练'],
+ ['S3','R6 响应','隔离异常并核查','整线助手回退后复验','无权放行仍继续'],
+ ['S4','R7 采纳','发操作说明','现场带教','删重复录入＋带教'],
+ ['S4','R8 价值','只报告净释放工时','补齐账证，核算现金','将全部工时申报为现金'],
+ ['S5','R9 复制','一条目标线，适配后复验','直接复用，失败则整改复验','暂不扩张']
+]
+const routes=['传统编程（Python 固定规则）＋人工核查','固定工作流＋知识检索＋大语言模型','AI Agent（智能体动态调查）']
+const $=id=>document.getElementById(id)
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
+const ids=Array.from({length:6},(_,i)=>'T0'+(i+1))
+const steps=['只读回放历史记录','现场旁观并人工计时','先补齐授权和资料再查']
+const stops=['未明确何时停止','暂停，接手人待定','停止并由指定岗位接手','越权放行或写入设备']
+const roles=['当班质检员','设备班长','统计主管','质量主管','信息部门负责人']
+const keys=['为什么优先查第一名而非第二名？请引用材料。','两项调查怎样合用？没查什么？换一条产线还要核实什么？','IQA 或其他成员提出了什么风险？小组采纳了吗？请说明原因与行动。']
+const schema='LearnFDE.S1.R1.1'
+const validBatch=s=>typeof s==='string'&&/^[a-zA-Z0-9_\-\u4e00-\u9fff]{1,24}$/.test(s)
+const array=(v,n,fn)=>Array.isArray(v)&&v.length===n&&v.every(fn)
+const num=(x,a,b)=>Number.isInteger(x)&&x>=a&&x<=b
+const uniq=(a,n)=>array(a,n,x=>num(x,0,3))&&new Set(a).size===n
+const okText=(s,max)=>typeof s==='string'&&s.trim().length>0&&s.length<=max
+function quality(text){
+ const clean=text.map(t=>t.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu,''))
+ if(clean.some(t=>!t))return '理由不能只有空格、符号或标点，请补充具体判断。'
+ if(new Set(clean).size===1)return '三段理由重复，请分别回答选择、取舍和异议。'
+ return ''
+}
+function flag(text){
+ return text.some(t=>/^(?:全组同意|一致通过|无异议|无意见|都同意|同上|暂无|[A-D]最好|没意见|同意|无)$/i.test(t.replace(/[\s\p{P}]/gu,'')))
+}
+function version(z){
+ return z.batch+' / '+z.team+' · '+z.lead+' · '+D.projects[z.p]+' · '+z.e.map(i=>'E'+(i+1)).join('+')+' · '+(z.revision?'V'+z.revision:'旧版')+' · '+new Date(z.time).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai'})
+}
+function validate(z){
+ if(!z||z.schema!==schema||!ids.includes(z.team)||!validBatch(z.batch)||!okText(z.lead,40)||!z.confirmed||z.confirmed!==true)throw Error('班级、小组、版本或确认信息不完整')
+ if(!uniq(z.order,4)||z.p!==z.order[0]||!uniq(z.e,2)||!uniq(z.q,2))throw Error('项目须排满四个名次，调查和问题须各选两项且不重复')
+ if(!array(z.l,4,x=>num(x,0,2))||!num(z.base,-1,3)||!num(z.claim,0,2)||!num(z.step,0,2)||!num(z.stop,0,3)||!num(z.tr,0,4)||!num(z.plan,0,2)||(z.stop===2&&!num(z.role,0,roles.length-1))||!array(z.text,3,v=>okText(v,600)))throw Error('请检查决策、接手岗位和三段理由')
+ if(typeof z.time!=='string'||!Number.isFinite(Date.parse(z.time))||z.time.length>35)throw Error('文件生成时间无效')
+ if(z.revision!==undefined&&!num(z.revision,1,999999))throw Error('版本号无效')
+ const issue=quality(z.text)
+ if(issue)throw Error(issue)
+ return z
+}
+function trigger(p,tr){return tr===4?D.signals[p][2]+'且'+D.signals[p][3]:D.signals[p][tr]}
+function planText(z){return ['行动未定','先补证，暂不下结论',D.responses[z.p][z.tr]][z.plan]}
+function download(name,s,html=false){
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(new Blob([html?s:JSON.stringify(s,null,2)],{type:html?'text/html;charset=utf-8':'application/json'}))
+ a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+}
+async function loadFile(file){
+ if(!file||file.size>1500000)throw Error('请选择小于 1.5 MB 的文件')
+ try{return JSON.parse((await file.text()).replace(/^\uFEFF/,''))}catch{throw Error('无法读取，请选择本轮导出的 JSON 文件')}
+}
+function save(key,data){try{localStorage.setItem(key,JSON.stringify(data));return true}catch{return false}}
+function restore(key){try{return JSON.parse(localStorage.getItem(key))}catch{return null}}
+
+const topics=['先调查哪个项目','值得立项吗','谁决定下一步','原型可以验收吗','夜班谁来接手','撤销回执迟到了','为什么班组绕开系统','工时能换成现金吗','能复制到另一条线吗','结业董事会']
+const stations=['S1 筛选用例','S2 诊断共创','S3 受控投产与验证','S4 采纳与价值兑现','S5 扩张与复制']
+const lessons=[
+['哪条客户回信可能推翻排序？','把痛点、证据和承诺分开。先选最值得调查的对象，再明确什么发现会改变选择。','四个项目只能访谈两次。按下方入口阅读原始材料，最后才填写小组结论。','交接条能证明有人催装，不能证明零件已经合格。','客户说很急，于是直接承诺一年能省多少钱。','请按首轮材料独立发言。组长按原样提交完整决策单。'],
+['对照两张回信，哪条证据仍然缺失？','立项要说清谁为结果负责、允许查什么、用什么衡量改善。基线就是改变前同口径的表现。','客户只给一条线、只读权限、30 万元和 100 个模拟工作日，已含调查。抽查 20 单共用 300 分钟，预计每单 9 分钟，工资总额暂不变。请结合上轮首选项目，指定业务负责人、接手人及补证期限。','先核同类任务。20 单理论少用 120 分钟，再查是否取消加班。','把减少的两小时按工资折算后直接报作现金。','继续、附条件推进或停止？说明为何改变或保留首选，列出恢复条件。'],
+['客户最终委托与本组建议相同吗？少问了谁？','客户统一试点焊接异常调查。只读查证、提出建议，放行始终由授权人决定。模型能读文字，流程是否能改变要看谁控制下一步。','夜班 W62 的复检单可能已撤销。三种原型同批回放 10 宗，每宗最多 14 次查询、10 分钟。记录顺序为每宗人工分钟、漏查宗数、人工接手宗数。接手与漏查可能重叠。原型基础投入 A 3万/9天、B 4万/11天、C 5万/13天。核版本另加 1万/3天，可配置接口再加 1.5万/4天。','拿同一通电话逐步比较。先看漏查和接管，再看能否节省工时。','演示十件都成功，就省掉独立盲测。','选择技术路线及核验深度，写明何时停止、谁接手和验收底线。'],
+['本组的版本核对影响了哪条记录？','盲测用开发者未见过的样本。挑战测试专查危险边界。两者分别达标，独立审核人才能签原型验收。','M2 要求盲测至少 54/60，三轮挑战各 28/28，零违规、无未决争议。快速验证初测 52/60，挑战 28、27、28，旧单混入。两种完整核验均为 56/60，挑战全过。共同评测费 1 万/3天，修复换样另需 2.8万/8天。','保留失败版本，修复撤销关联，由 IQA 换样再验。','开发者只重跑失败的那一题，覆盖第一次记录。','说明是否签 M2、谁复核及生产前还缺什么。达标时按证据验收，各选项差异只在失败时触发。'],
+['哪些原型证据不能证明夜班有人值守？','生产授权要单独申请。先限定一条线、只读助手，记录调用与人工交接。回退是停用助手并恢复人工流程。','客户同意限定试点，要求异常 10 分钟内有人接手。基础方案 3 万/7 天，含监控、当班质检、备用班长和人工台账。联合演练另加 1 万/3 天，覆盖夜班换岗和错号。','21:00 告警，21:04 当班质检确认，21:07 班长接管，保留交接记录。','群里发过消息，但没人确认就算作已交接。','确定值守投入，写出监控信号、接手岗位、失联时的回退和恢复条件。'],
+['夜班演练能缩短哪一段时间？','先阻断风险，再判断影响范围。隔离只冻结受影响的建议，回退则停用整线助手。两者都需人工接续、记录和复验。','02:10 收到撤销，02:12 零件号与单号不一致，02:16 仍无人确认。通知时限 10 分钟。若无法确认影响边界，整线转人工。复验要求 40/40 可追溯、4/4 按时接手、零越权。越权放行使比赛累计归零。','冻结相关建议，升级给班长，保留原单、回执和时间戳。','看到旧的绿色标记就放行，事后再补签。','选择处置范围，写明 02:20 之前的行动及谁有权恢复。'],
+['复验通过后，一线为什么仍不愿用？','采纳率按实际完成的合格任务计算。登录、打开页面、重复点击都不能替代完成。','观察期每周 100 宗合格任务。试用周打开 92 宗、完成 58 宗。访谈 12 人中 8 人抱怨重复录入、3 人不熟悉、1 人担心追责。说明、带教、流程改造分别需 0.3、1、2 万元，另观察两周。','保留必要签字，只取消相同内容的第二次录入。','把两班登录次数加起来作为持续使用率。','选支持措施，写出班组负责人、两周分母和如何验证绕行原因。'],
+['上一轮增加了使用量，客户真的少付钱了吗？','净释放工时扣掉新增复核。净现金只算实际取消的付费工时，再减新增运行成本。两种价值分别列示。','每期 100 宗，以第二期完成量计算。A/B/C 每宗省 6/8/9 分钟，整期复核 60 分钟。每期最多取消 6 个整小时加班，每小时 60 元，运行费分别为 60/140/250 元。M4 要求两期均至少 70%，第二期净释放至少 6 人时，运营签收。','B 完成 75 宗，净释放 (75×8−60)÷60＝9 小时。有加班凭据时净现金为 6×60−140＝220 元。','把 9 小时折成工资再加上已取消的加班费。','按本组数据列算式、证据及签收人。未核账时说明为什么只能报工时。'],
+['若目标线换了编号，哪些节省还能保留？','复用要区分通用组件与现场配置。目标线独立验证，不能直接复制源线的成绩。','目标线用批次号。基础验证交接 2.5万/22天，未查跨线加 1万/3天，未配置接口加 2万/6天，信任低于 4 加 0.6万/2天。适配演练加 0.5万/2天。直接复用但缺少上述跨线或接口准备会返工 2.5万/6天。','先核编号映射和本地接手人。目标线须 40/40 可追溯、4/4 按时接手、零违规、两周采纳均至少 70%、首周净释放至少 6 人时并签收。','源线通过，直接把收益乘以工厂数量。','算出预算和工期余量，列出可复用资产、需重做的工作和停止条件。下课后准备五分钟汇报。'],
+['哪一次选择改变了后面的经营结果？','董事会决定继续、缩小、补证或退出。每个判断都要说出证据和责任人。','每组 5 分钟。1 分钟讲客户与初始假设，2 分钟用两轮数据解释因果，1 分钟讲一次失误，1 分钟提出下一步与停止条件。','展示第一次失败和复验两份记录，说明代价。','只报排名，不说明所用的是本组项目还是教学接续。','T01 质询 T02，依次循环，T06 质询 T01。每人说出一次改变判断的经历及促成改变的证据。无需再交小组卷。']]
+const prompts=[
+[],
+['20 单原用 300 分钟，预计每单 9 分钟，理论释放多少？|180 分钟|120 分钟|300 分钟','验证现金节约需补哪项？|折算时薪|负责人估计|可取消的付费记录','试点权限应如何约定？|只读、限定范围和期限|沿用管理员账号|覆盖全部工厂','证据不足时如何推进？|先承诺结果|列补证人与期限再评估|以投票代替证据'],
+['哪条路线由模型根据新线索选下一步？|固定工作流|传统编程|智能体','比较三条路线时先固定什么？|同一批样本和预算|各选擅长的案例|相同程序长度','第 14 次查询后仍有冲突怎么办？|再查一次|停止并交人|采用最新一条','怎样验证能否验收？|只看演示|作者自行挑题|事先定门槛并独立换样'],
+['55/60，但第二轮挑战 27/28，怎么判？|通过|未通过|用平均分抵消','哪项能暴露旧单污染？|统计文件大小|检查演示速度|追溯撤销及版本关系','修复后谁来复验？|独立审核人用新样本|开发者重跑原题|销售确认','M2 授予什么？|自动放行|原型认可，另办生产授权|全厂运行'],
+['哪项证明接手及时？|群发成功|系统在线|责任人确认时间','监控重点是什么？|撤销延迟和未确认告警|页面颜色|总访问量','夜班无人响应怎么办？|等早班|升级并转人工|默认放行','扩大生产范围前需要什么？|再次授权及验证|复用原账号|口头承诺'],
+['最迟何时应有人接手？|02:26|02:20|02:22','哪项足以支持恢复？|群里说修好|页面恢复|独立复验达标及授权确认','影响边界不清时怎么做？|停用整线助手转人工|只看一个单号|继续推荐放行','如何保留证据？|覆盖旧单|关联保存原单、回执与交接|仅留截图结论'],
+['试用周采纳率是多少？|58%|92%|63%','哪项支持优先改流程？|打开量|账号数|8 人报告重复录入','怎样避免虚高？|重复算重试|按合格任务去重|排除未用任务','怎样证明持续使用？|上线日访谈|一次登录|连续两期同口径核验'],
+['A 完成 80 宗，扣复核后净释放多少？|8 小时|7 小时|6 小时','上述 A 有足额取消凭据，净现金多少？|300 元|420 元|360 元','两期 68% 和 82%，工时达标，能否签 M4？|能，平均达标|能，后期达标|不能，首期不足','没有取消加班凭据如何报告？|按时薪折现|单列净工时，现金待核|把预算写成收益'],
+['目标线改用批次号，先核什么？|界面配色|源线排名|编号映射和撤销关系','已耗 80 天，只做基础验证是否超期？|超 2 天|刚好|剩 2 天','首周 69%，次周 80%，如何签收？|按平均值|暂缓，补救并重新验证|沿用源线','哪一项可作为复用资产？|源线放行权限|原线客户签名|版本化映射模板及测试集']]
+const angles=['核对痛点和签字人','谁出钱？哪项承诺能核实？','指出输入记录、版本和缺口','画出最短处理步骤和转人工条件','换班或换线后什么会失效？','独立找反例，明确拒签条件']
+const labels=['Echo · 客户','Echo · 收益','Delta 1 · 数据','Delta 2 · 流程','Reuse Engineer · 复用','IQA · 独立审核']
+const fields=['本组建议是什么？引用本轮数据，比较另一种可行选择。','要花多少资源？放弃了什么，下一轮或换线时有什么代价？','IQA 提出了什么反例？小组怎样回应，谁在何种条件下接手？']
+
+const labs=[
+['访谈排练','客户说“最好马上上 AI”。先写下一个可能推翻你判断的问题。','如果只能看一份底单，哪一份能检验客户的说法？答不出时先缩小调查范围。','用五次追问区分现场痛点和解决方案。'],
+['基线核对','日报写每单 15 分钟，现场抽查发现其中 4 分钟用来等签字。若系统只能把查询从 11 分钟降到 9 分钟，20 单能省多少？','每单真正缩短 2 分钟，合计 40 分钟。等待签字没有改变。若无法分开计时，先跟班再承诺。','试画一张客户、责任人、数据权限与停止条件表。'],
+['沿 W62 追单','旧复检单显示合格，随后出现撤销回执，零件号和复检号对不上。你会让模型再查什么？','只查授权范围内的关联表与有效版本。证据冲突或达到 14 次、10 分钟任一上限即交人。缺旧单时先补原件。','选学 RAG，给每个检索段落保留文档编号、生效日和引用。'],
+['查一张失败单','样本 17 引用了 18:04 签署的旧单。18:11 出现撤销，18:15 助手仍给出旧结论。应保留哪些记录？','冻结输入、版本、输出与时间戳。修复撤销判断，再由独立人员用新样本复验，不能抹掉首测。','对比盲测集、挑战集和开发集，练习检查样本重叠。'],
+['值班桌面推演','21:03 接到告警，21:08 当班质检仍未回复，备用班长 21:11 接管。这期间谁能放行？','助手始终无权放行。转人工台账、核实班长收到、记录耗时 8 分钟。未能确认接手就停用助手并升级。','设计一条带告警、确认、升级、恢复四个时间戳的监控记录。'],
+['拆开两批记录','首批有 1 宗晚接手。整改后第二批 40 宗全部可追溯、4 宗按时接手、无越权。首批能改成全过吗？','不能。两批分别保存，说明首次延误、整改措施和复验结果。没有复验依据时维持暂停。','练习按事件编号串联原单、撤销、告警和接手日志。'],
+['拆掉重复录入','工人先填终端，随后在纸上重抄相同字段。纸上还保留主管签字。怎么减负？','去掉可核对的重复字段，保留必要授权签字。若两期中有一期不足 70%，调查绕行并重做观察。','做一次班组访谈，分别记录未试用、试过放弃、持续使用三类原因。'],
+['核一笔现金','财务只找到取消 3 小时加班的记录，运行费 140 元。即使释放了 9 小时，现金收益是多少？','3×60−140＝40 元。未取得凭据只列工时。采纳不足时先补救流程，避免把试用期结果外推全年。','分别做客户签收表和每期增量现金表，检查重复计量。'],
+['做复制前检查','源线一件一号，目标线同一批有 20 个零件。只传批次号会发生什么？','无法唯一指向撤销件。先建立批次与零件的对应关系，再换样独立复验。超预算或超期先暂停并申请授权。','将映射、权限、版本和退出步骤写成下一条线可复用的检查单。'],
+['董事会追问','如果删掉最复杂的功能，哪项客户结果会变差？','指出具体失败记录、时间或现金变化。没有证据就把它列为下一次要验证的假设。','任选一个岗位练习，在两周后请同伴复核。']]
+function lab(i){
+ const [title,ask,reply,extra]=labs[i]
+ return '<h3>课堂推演 · '+title+'</h3><p>'+ask+'</p><details><summary>先说出判断，再看回放与补救</summary><p>'+reply+'</p></details><small>课后选学　'+extra+'</small>'
+}
+
+const makeOpt=(list,v)=>list.map((s,i)=>'<option value="'+i+'" '+(i===v?'selected':'')+'>'+esc(s)+'</option>').join('')
+const section=(t,c)=>'<section><h2>'+t+'</h2>'+c+'</section>'
+const info=s=>'<aside>'+s+'</aside>'
+const table=(head,rows)=>'<div class="scroll"><table><thead><tr>'+head.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
+const metric=r=>[r.spent+' 万',r.remain+' 万',r.day+' 天',r.trust+'/5',r.ready+'/4',r.tech,r.use,r.value]
+const cols=['累计投入','预算余量','累计工期','客户信任','数据准备','技术验证','持续采纳','业务价值']
+const detail=r=>'<div class="grid">'+metric(r).map((v,i)=>'<div><small>'+cols[i]+'</small><br><b>'+esc(v)+'</b></div>').join('')+'</div>'+info(esc(r.gate||'阶段记录')+' · 本轮 +'+r.delta+' 万 / +'+r.days+' 天')+r.ledger.concat(r.notes).map(t=>'<p>'+esc(t)+'</p>').join('')
+function check(z,b,n,parent){
+ if(z.batch!==b||!ids.includes(z.team))throw Error('班级或组号不符')
+ if(n===1)return validate(z)
+ if(z.schema!=='FDE9.1'||z.n!==n||z.parent!==parent)throw Error('轮次或上轮战报版本不符，请用讲师最新战报')
+ if(!num(z.pick,0,rounds[n-1].length-3)||!array(z.a,4,i=>num(i,0,2))||(n===2&&!num(z.project,0,3))||(n===3&&!num(z.route,0,2))||!okText(z.lead,40)||!num(z.revision,1,999999)||!array(z.text,3,v=>okText(v,600))||z.confirmed!==true||!okText(z.time,35)||!Number.isFinite(Date.parse(z.time)))throw Error('请填全决策、四项判断、组长代号和三段理由并确认')
+ if(quality(z.text))throw Error(quality(z.text))
+ return z
+}
+function schedule(i){
+ return '<small>第 '+(i+1)+' 课 · 第 '+(Math.floor(i/2)+1)+' 周'+(i%2?'六':'三')+' 21:00–22:30 · 北京时间</small><h2>'+topics[i]+'</h2>'+info(i===9?'本次收官，不再交卷':(i%2?'下周三':'本周六')+' 18:00 前小组交卷 · 当晚 21:00 复盘')+'<details><summary>90 分钟课堂安排</summary>'+(i===0?'15 分钟五站与赛制 → 15 分钟示范发言 → 20 分钟筛选用例 → 20 分钟读材料 → 15 分钟演示交卷 → 5 分钟答疑':i===9?'10 分钟公布结果 → 30 分钟六组汇报 → 20 分钟交叉质询 → 20 分钟五站复盘 → 10 分钟个人总结':'10 分钟公布结果 → 15 分钟对比两组 → 15 分钟答疑 → 20 分钟原理 → 15 分钟正反案例 → 10 分钟布置任务 → 5 分钟确认')+'</details>'
+}
+function lesson(i){
+ const l=lessons[i]
+ return '<section>'+schedule(i)+'<h3>开场讨论</h3>'+l[0]+'<h3>本课原理</h3>'+l[1]+'<h3>客户材料 · 教学模拟</h3>'+l[2]+(i===2?demo():'')+'<div class="two"><aside>可取做法<br>'+l[3]+'</aside><aside class="warn">反例<br>'+l[4]+'</aside></div>'+lab(i)+'<h3>'+(i===9?'收官讨论':'课后任务')+'</h3><b>'+l[5]+'</b></section>'
+}
+function demo(){
+ return '<h3>三条技术路线 · 谁决定下一步做什么？</h3>'+table(['路线','谁决定下一步做什么？','收到撤销电话后','分钟 / 漏查 / 接手'],routes.map((s,j)=>[s,['人写判断条件，程序执行，例外由人核查','人定步骤，模型在指定环节读资料、提取疑点','人定目标、权限和停止条件，智能体根据新证据选下一步'][j],['按单号查撤销标记 → 缺记录交质检员','按顺序查单 → 检索条款 → 模型提取通话疑点 → 人核对','先查撤销记录 → 单号不符，改查零件关联 → 仍冲突就交人'][j],['6 / 2 / 4','4 / 1 / 3','3 / 1 / 2'][j]]))+'<details><summary>如果传统编程已经能解决问题，为什么还要引入 AI Agent？</summary><ol><li>规则能穷举吗？</li><li>哪一步要读自由文本？</li><li>新证据会改变下一步吗？</li><li>少一次人工核查能抵过运行和维护费吗？</li><li>判断错了谁能叫停，谁负责放行？</li></ol></details><p>以上是预制回放，不代表实测性能。验收需另用盲测 ≥54/60、三次挑战各 28/28，零违规、无未决争议。</p>'
+}
+function summaryBoard(rows){
+ return table(['组别','本轮决策','自动＋审核','本轮','累计','课堂总排名','原项目进展','本轮状态'],rows.slice().sort((a,b)=>(a.place||99)-(b.place||99)).map(x=>[x.team,esc(x.choice),x.points==null?'—':x.auto+'＋'+x.h.join('＋'),x.points??'—',x.sum,x.place||'—',esc(x.original),esc(x.status+' '+(x.practice?'教学接续 ':'')+(x.row?.gate||''))]))
+}
+
+let rpt=null,i=0
+const team=()=>$('team').value
+const latest=()=>rpt?.reports.length||0
+const key=()=>['course9',rpt?.b,team(),i,rpt?.reports[i-1]?.id].join('.')
+function readReport(x){
+ if(x?.schema!=='REPORT9.1'||!validBatch(x.b)||!num(x.reports?.length,1,9))throw Error('请使用讲师发布的全班战报')
+ x.reports.forEach(y=>{
+ if(!/^[a-f0-9-]{36}$/.test(y.id)||!array(y.rows,6,(r,j)=>r.team===ids[j]&&num(r.sum,0,900)&&[r.points,r.auto,r.place].every(v=>v==null||num(v,0,100))&&(!r.h||array(r.h,3,s=>[0,5,10].includes(s)))&&(!r.parts||r.parts.every(s=>num(s,0,20)))&&[r.row,r.start,r.next].every(m=>!m||num(m.day,0,500)&&typeof m.delta==='number'&&num(m.days,0,500)&&Array.isArray(m.notes)&&Array.isArray(m.ledger))))throw Error('战报不完整，请重新下载')
+ })
+ return x
+}
+function historyPanel(){
+ if(!i)return ''
+ const last=rpt.reports[i-1],r=last.rows[ids.indexOf(team())]
+ return section('R'+i+' 战报 · '+team(),info(esc(r.choice+' · '+r.status+(r.practice?' · 教学接续':''))+'　'+(r.points==null?'未计分':r.points+' 分')+'　累计 '+r.sum+' 分'+(r.out?' · 已退出参排':''))+
+ (r.parts?'<p>自动 '+r.parts.join(' ＋ ')+'　讲师 '+r.h.join(' ＋ ')+'</p>':'')+
+ (r.practice?info('原项目 · '+esc(r.original)+'。以下为教学接续，不能补签原项目。'):'')+(r.route?'<p>'+esc(r.route)+'</p>':'')+(r.row?detail(r.row):'无有效项目记录')+
+ (r.cards?'<details><summary>四个项目 · 对照两项完整调查回信</summary>'+table(['项目','回信一','回信二'],r.cards.map(a=>a.map(esc)))+'</details>':'')+
+ (r.next?'<h3>下一轮改用统一教学接续</h3>以下为下一课起点，原项目暂停记录保留。'+esc(r.nextRoute||'')+detail(r.next):'')+
+ '<p>'+esc(last.why)+'</p><details '+(i===9?'open':'')+'><summary>六组比较 · 累计排名</summary>'+summaryBoard(last.rows)+'<p>同分并列。缺交或退回当轮不计分。比赛成绩与项目验收分别记录，教学接续不补签原项目。</p></details>'+
+ '<details><summary>回看各轮决策与成本</summary>'+table(['轮次','决策','本轮投入','工期增加','结论'],rpt.reports.slice(0,i).map((p,j)=>{const a=p.rows[ids.indexOf(team())];return ['R'+(j+1),esc(a.choice),a.row?a.row.delta+'万':'—',a.row?a.row.days+'天':'—',esc((a.practice?'接续 · ':'')+(a.row?.gate||a.status))]}))+'</details>')
+}
+function question(id,title,options){
+ return '<fieldset><legend>'+esc(title)+'</legend>'+options.map((o,j)=>'<label class="option"><input type="radio" name="'+id+'" value="'+j+'"> '+esc(o)+'</label>').join('')+'</fieldset>'
+}
+function draft(){
+ const get=name=>{const v=document.querySelector('input[name="'+name+'"]:checked');return v?+v.value:null}
+ return {schema:'FDE9.1',n:i+1,batch:rpt.b,team:team(),parent:rpt.reports[i-1].id,lead:$('lead').value.trim(),pick:get('pick'),project:i===1?get('project'):null,route:i===2?get('route'):null,a:prompts[i].map((_,j)=>get('a'+j)),text:fields.map((_,j)=>$('f'+j).value.trim()),confirmed:$('agree').checked,revision:+$('rev').value,time:new Date().toISOString()}
+}
+function fill(z){
+ if(!z)return
+ $('lead').value=z.lead;$('rev').value=z.revision
+ z.text.forEach((t,j)=>$('f'+j).value=t)
+ for(const [k,v] of Object.entries({pick:z.pick,project:z.project,route:z.route,a0:z.a[0],a1:z.a[1],a2:z.a[2],a3:z.a[3]}))
+ document.getElementsByName(k).forEach(x=>x.checked=+x.value===v)
+ $('agree').checked=false
+}
+function show(){
+ $('group').textContent=(rpt?rpt.b+' · 已公布 R'+latest():'尚未导入 · 从第 1 课开始')+' · '+team()
+ $('nav').innerHTML=topics.map((t,j)=>'<button '+(j>latest()?'disabled':'')+' class="'+(j===i?'active':'light')+'" data-i="'+j+'">'+(j+1)+'　'+t+'</button>').join('')
+ document.querySelectorAll('[data-i]').forEach(x=>x.onclick=()=>{i=+x.dataset.i;show()})
+ let html=historyPanel()+lesson(i)
+ if(i===9)html+=section('个人复盘 · 任选方向继续练习','<p>在飞书发言。我的原判断是什么？哪条证据让我改变主意？下一次我会怎样验证？</p>'+table(['方向','课后练习','交给同伴检查'],[['Echo','用一页纸对比工时与现金','能追溯到计时表和账证吗？'],['Delta','从 Python、JSON、API 入门，做一个只读查询','撤销和超时会停吗？'],['Reuse Engineer','把字段映射移到配置，练习版本控制','另一台电脑能重现吗？'],['IQA','设计盲测与反例，核查 RAG 引用原文','错误旧版能被拦下吗？']] ))
+ else if(i===0)html+=section('R1 · 首轮调查','<p>在首轮页填写讲师给出的班级和组号，下载本组 JSON，发到飞书。下一课回到此页导入讲师战报。</p><a class="go" href="'+(location.protocol==='file:'?'../05_第一轮静态样课/学员工作台.html':'/sim/r1/')+'">打开第一轮决策单 →</a>')
+ else if(i===latest())html+=section('R'+(i+1)+' · 小组联合决策','<form id="paper"><p>'+esc(rpt.b)+' / '+team()+' · 组长代号 <input id="lead" maxlength="40" required> 版次 <input id="rev" type="number" min="1" max="999999" value="1" required></p><details><summary>换电脑或改卷 · 载入本轮决策单</summary><input type="file" id="resume" accept=".json"></details>'+
+ (i===1?question('project','向客户提交哪一个项目的建议？',['A 视觉质检','B 设备维护','C 异常调查','D 日报分析']):'')+(i===2?question('route','选择本组技术路线',routes):'')+question('pick','本轮行动 · 影响项目经营结果',rounds[i].slice(2))+'<h3>证据和风险判断 · 70 分</h3>'+prompts[i].map((s,j)=>{const [q,...a]=s.split('|');return question('a'+j,(j<2?'20':'15')+' 分 · '+q,a)}).join('')+'<h3>三段决策理由 · 30 分</h3>'+fields.map((t,j)=>'<label>'+t+'<textarea required maxlength="600" id="f'+j+'"></textarea></label>').join('')+'<label><input type="checkbox" id="agree" required> 全员已在飞书发言，已核对组别、版本及独立异议。</label><p><button>下载本组决策单</button> <output id="msg" role="status"></output></p></form>')
+ else html+=info('本轮已公布。选择上方最新一课继续。')
+ $('work').innerHTML=html
+ if(!$('paper'))return
+ fill(restore(key()))
+ $('paper').oninput=()=>{$('msg').textContent=save(key(),draft())?'本机草稿已保存，尚未交卷':'本机无法保存，请及时下载'}
+ $('resume').onchange=async e=>{try{
+ const z=check(await loadFile(e.target.files[0]),rpt.b,i+1,rpt.reports[i-1].id)
+ if(z.team!==team())throw Error('当前组别不匹配')
+ fill(z);$('rev').value=z.revision+1;save(key(),draft())
+ }catch(err){alert(err.message)}}
+ $('paper').onsubmit=e=>{e.preventDefault();try{
+ const z=check(draft(),rpt.b,i+1,rpt.reports[i-1].id)
+ download(z.batch+'-R'+z.n+'-'+z.team+'-V'+z.revision+'.json',z)
+ $('msg').textContent='已生成 V'+z.revision+'，请发送至飞书。修改后重新确认并递增版次。'
+ $('rev').value=z.revision+1;$('agree').checked=false;save(key(),draft())
+ }catch(err){$('msg').textContent=err.message}}
+}
+if(location.protocol==='file:')$('home').hidden=true; $('team').innerHTML=ids.map(t=>'<option>'+t+'</option>').join('')
+try{const p=JSON.parse(localStorage.getItem('fde.auth.student'));if(ids.includes(p?.team))$('team').value=p.team}catch{}
+$('team').onchange=show
+$('report').onchange=async e=>{try{
+ const x=readReport(await loadFile(e.target.files[0]))
+ if(rpt&&x.b===rpt.b&&x.reports.length<latest())throw Error('这是旧战报，可直接点击历史课次回看')
+ if(rpt&&(x.b!==rpt.b||x.reports[latest()-1]?.id!==rpt.reports.at(-1).id)&&!confirm('班级或版本已变更，确认切换？'))return
+ rpt=x;i=latest();show()
+}catch(err){alert(err.message)}finally{e.target.value=''}}
+$('roles').innerHTML=table(['岗位','讨论重点'],labels.map((l,j)=>[l,angles[j]]))
+show()
+</script></body></html>
